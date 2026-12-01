@@ -1,6 +1,6 @@
 # glaze — Lisez-moi : point d'entrée de la mémoire de projet
 
-_Version 0.11 · 1er décembre 2026 · deuxième tranche cadrée (Fractale / `src/core/view`, D-37 à D-39) ; implémentation en cours_
+_Version 0.12 · 1er décembre 2026 · troisième tranche cadrée (ping-pong + ticks, D-40 et D-41) ; implémentation en cours_
 
 ## Comment utiliser ces fichiers
 
@@ -12,18 +12,16 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 
 ## Quoi charger
 
-| Fichier                     | Contenu                                                       | Quand le charger                                                        |
-| --------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `00-lisez-moi.md`           | Ce fichier : rappel, processus, plan, amorce, journal         | toujours                                                                |
-| `02-charte.md`              | Charte de code                                                | toujours                                                                |
-| `03-decisions.md`           | Décisions fermées                                             | toujours                                                                |
-| `04-glossaire.md`           | Vocabulaire                                                   | toujours                                                                |
-| `06-questions-ouvertes.md`  | Questions non tranchées                                       | toujours                                                                |
-| `01-contexte-et-besoins.md` | Contexte, nature du projet, besoins, expériences de référence | session de cadrage ou de découpage                                      |
-| `05-architecture.md`        | Modules candidats, règles de dépendance, outillage            | session de découpage en paquets                                         |
-| `07-workflow.md`            | Rôles, boucle d'une tâche de code, règle de fin de session    | session de workflow ou de rédaction d'`AGENTS.md`                       |
-| `scenarios/01-shadertoy.md` | Scénario du visualiseur type Shadertoy                        | quand on travaille sur ce scénario ou sur les contrats qui en découlent |
-| `scenarios/02-automate.md`  | Scénario de l'automate cellulaire                             | idem                                                                    |
+| Fichier                     | Contenu                                                       | Quand le charger                                  |
+| --------------------------- | ------------------------------------------------------------- | ------------------------------------------------- |
+| `00-lisez-moi.md`           | Ce fichier : rappel, processus, plan, amorce, journal         | toujours                                          |
+| `02-charte.md`              | Charte de code                                                | toujours                                          |
+| `03-decisions.md`           | Décisions fermées                                             | toujours                                          |
+| `04-glossaire.md`           | Vocabulaire                                                   | toujours                                          |
+| `06-questions-ouvertes.md`  | Questions non tranchées                                       | toujours                                          |
+| `01-contexte-et-besoins.md` | Contexte, nature du projet, besoins, expériences de référence | session de cadrage ou de découpage                |
+| `05-architecture.md`        | Modules candidats, règles de dépendance, outillage            | session de découpage en paquets                   |
+| `07-workflow.md`            | Rôles, boucle d'une tâche de code, règle de fin de session    | session de workflow ou de rédaction d'`AGENTS.md` |
 
 ## Rappel essentiel
 
@@ -42,7 +40,7 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 | 5     | Contrats (types et interfaces, sans implémentation) pour la première tranche | terminé (session 6, D-33 à D-36)                                                 |
 | 6     | Décisions (une fiche courte par choix)                                       | abandonné, le tableau de `03-decisions.md` en tient lieu                         |
 | 7     | Garde-fous et `AGENTS.md`                                                    | `AGENTS.md` en place ; garde-fous de lint (Q-12) à faire                         |
-| 8     | Plan de tâches par tranches verticales                                       | à faire                                                                          |
+| 8     | Plan de tâches par tranches verticales                                       | amorcé (tâches 007 à 009 pour la tranche 3)                                      |
 
 ## Plan ajusté
 
@@ -57,6 +55,9 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 9. Tâche 004 (`src/core/shadertoy`) : `createShadertoyAdapter` (Shadertoy minimal). **Terminée.**
 10. Tâche 005 (`src/react/`) : installer React (`react`, `react-dom`, `@types/react`, `@types/react-dom`), implémenter `<GlazeCanvas>` et un premier scénario Shadertoy dans `src/scenario/`. **Terminée (`d7e986a`).**
 11. Tâche 006 (`src/core/view` + Fractale) : implémenter `View`, conversion écran → scène, `pan`, `zoom`, intégration `view` + `onMount` dans `<GlazeCanvas>`, et scénario Mandelbrot en `on-demand`. **Terminée (`34ee09e`).**
+12. Tâche 007 (`src/core/pipeline`) : types de ressources, `reads` et `target` obligatoire, validation de la description. **Terminée (`vp check` OK).**
+13. Tâche 008 (`PipelineRuntime`) : allocation RGBA8/NEAREST, framebuffers, liaisons de samplers, viewport par cible et ping-pong. **À faire.**
+14. Tâche 009 (`src/scenario/`) : scénario Conway minimal (init + tick + frame), sans UI. **À faire.**
 
 ## Amorce pour reprendre une session
 
@@ -78,3 +79,4 @@ Texte à coller au début d'une nouvelle conversation, avec les fichiers à char
 | 7       | 1er décembre 2026 | Implémentation du cœur de la première tranche : `src/core/time` (`Clock`, `FrameScheduler`), `src/core/pipeline` (`Uniforms`, `PipelineDescription`, `PipelineRuntime`), `src/core/shadertoy` (`createShadertoyAdapter`), conformité `vp check`. Prochaine étape : `<GlazeCanvas>` dans `src/react/` + scénario Shadertoy. v0.9 |
 | 8       | 1er décembre 2026 | Clôture documentaire de la Tâche 005 (première tranche Shadertoy minimal terminée : `src/react/GlazeCanvas.tsx`, `src/scenario/ShadertoyScenario.tsx`, `vp check` OK). v0.10                                                                                                                                                    |
 | 9       | 1er décembre 2026 | Cadrage de la deuxième tranche (Fractale / `src/core/view`) : D-37 (`view` + uniforms + `invalidate`), D-38 (`onMount`), D-39 (contrats tranche 2). v0.11                                                                                                                                                                       |
+| 10      | 1er décembre 2026 | Cadrage de la troisième tranche (ping-pong + ticks) : D-40 (ressources, liaisons, cible obligatoire, ping-pong caché), D-41 (bords `repeat`/`clamp`, mode « vide » reporté), découpage en tâches 007 à 009 ; tâche 007 (types et validation) implémentée, `vp check` OK. v0.12                                                  |

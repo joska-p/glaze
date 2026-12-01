@@ -1,6 +1,7 @@
 import { CompiledPassProgram } from './CompiledPassProgram.ts';
 import type { PassCadence, PassDescription, PipelineRuntimeOptions } from './types.ts';
 import { Uniforms } from './Uniforms.ts';
+import { assertValidPipelineDescription } from './validateDescription.ts';
 
 interface CompiledPass {
     readonly cadence: PassCadence;
@@ -30,6 +31,8 @@ export class PipelineRuntime {
     private disposed = false;
 
     constructor(options: PipelineRuntimeOptions) {
+        assertValidPipelineDescription(options.description);
+
         this.gl = options.gl;
         this.uniforms = options.uniforms ?? new Uniforms();
         this.onInvalidate = options.onInvalidate;

@@ -56,6 +56,7 @@ export function createShadertoyAdapter(options: ShadertoyAdapterOptions): Shader
                 id: passId,
                 cadence: 'frame',
                 fragmentShader: wrapShadertoyFragment(options.fragmentShader),
+                target: 'screen',
             },
         ],
     };

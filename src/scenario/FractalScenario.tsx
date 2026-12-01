@@ -49,6 +49,7 @@ const FRACTAL_PIPELINE: PipelineDescription = {
             id: 'mandelbrot',
             cadence: 'frame',
             fragmentShader: MANDELBROT_FRAGMENT_SHADER,
+            target: 'screen',
         },
     ],
 };
