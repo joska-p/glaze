@@ -1,6 +1,6 @@
 # glaze — Lisez-moi : point d'entrée de la mémoire de projet
 
-_Version 0.5 · 1er décembre 2026 · scaffolding Vite+ en place (`06afc60`), aucun code métier écrit_
+_Version 0.6 · 1er décembre 2026 · scaffolding Vite+ en place (`06afc60`), découpage initial acté (D-29, D-30), aucun code métier écrit_
 
 ## Comment utiliser ces fichiers
 
@@ -38,17 +38,17 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 | 1     | Charte de code                                                               | v0 écrite, à valider                                                             |
 | 2     | Glossaire                                                                    | v0 écrit, à enrichir                                                             |
 | 3     | Scénarios d'usage (3)                                                        | Shadertoy ébauché ; automate terminé (session 2) ; fractale terminée (session 3) |
-| 4     | Découpage en paquets et règles de dépendance                                 | à faire                                                                          |
+| 4     | Découpage en paquets et règles de dépendance                                 | terminé pour le démarrage (D-30 : un seul paquet, dossiers séparés)              |
 | 5     | Contrats (types et interfaces, sans implémentation) pour la première tranche | à faire                                                                          |
 | 6     | Décisions (une fiche courte par choix)                                       | abandonné, le tableau de `03-decisions.md` en tient lieu                         |
-| 7     | Garde-fous et `AGENTS.md`                                                    | à faire                                                                          |
+| 7     | Garde-fous et `AGENTS.md`                                                    | `AGENTS.md` en place ; garde-fous de lint (Q-12) à faire                         |
 | 8     | Plan de tâches par tranches verticales                                       | à faire                                                                          |
 
 ## Plan ajusté
 
 1. Session 2 : scénario de l'automate cellulaire. **Terminée.**
 2. Session 3 : scénario de la fractale. **Terminée.**
-3. Session 4 : découpage en paquets (Q-01, Q-02, Q-03), puis rédaction de `AGENTS.md`.
+3. Session 4 : découpage en paquets (Q-01, Q-02, Q-03) et vérification de `AGENTS.md`. **Terminée.**
 4. Tâche 001 : amorçage du monorepo (`06afc60`). **Terminée.**
 5. Session 5 et suivantes : première tranche (Shadertoy minimal), tâches 002, 003…
 
@@ -68,3 +68,4 @@ Texte à coller au début d'une nouvelle conversation, avec les fichiers à char
 | 1 bis   | 1er décembre 2026 | Workflow défini (`07-workflow.md`)                                                                                                                                                                      |
 | 2       | 1er décembre 2026 | Scénario de l'automate (Conway comme banc d'essai) terminé : D-14 à D-25, Q-09 reformulée, Q-08 précisée, Q-13 et Q-14 ouvertes puis fermées, Q-15 et Q-16 ouvertes. Document découpé en fichiers. v0.4 |
 | 3       | 1er décembre 2026 | Scénario de la fractale (Mandelbrot simple) terminé : D-26 à D-28, Q-06 fermée. v0.5                                                                                                                    |
+| 4       | 1er décembre 2026 | Découpage initial (un seul paquet, dossiers `src/core/`, `src/react/`, `src/scenario/`) et format de description actés : D-29 à D-30, Q-01 à Q-03 fermées. `AGENTS.md` déjà en place. v0.6              |

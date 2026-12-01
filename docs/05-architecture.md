@@ -14,9 +14,9 @@ Chacun utilisable seul :
 
 Règles de dépendance envisagées : le cœur ne dépend jamais de React ; les adaptateurs dépendent du cœur ; la façade React dépend du cœur.
 
-Point de vigilance : sept paquets dès le départ est probablement trop. Piste : démarrer avec deux ou trois paquets et des dossiers à frontières strictes, à promouvoir en paquets quand la coupure sera stable (voir Q-02).
+Point de vigilance : sept paquets dès le départ est trop lourd. Décision prise en session 4 (D-30) : démarrer dans **un seul paquet** avec des dossiers à frontières strictes (`src/core/`, `src/react/`, `src/scenario/`), à promouvoir en paquets séparés quand la coupure sera stable.
 
-Pan et zoom sont fournis comme petites fonctions optionnelles (D-24) ; le paquet qui les accueille reste à décider (Q-02).
+Pan et zoom sont fournis comme petites fonctions optionnelles (D-24) dans `src/core/view` (D-30).
 
 ## Note sur l'outillage
 
