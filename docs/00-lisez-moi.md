@@ -56,7 +56,7 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 8. Tâche 003 (`src/core/pipeline`) : `Uniforms`, `PipelineDescription`, `PipelineRuntime` WebGL2. **Terminée.**
 9. Tâche 004 (`src/core/shadertoy`) : `createShadertoyAdapter` (Shadertoy minimal). **Terminée.**
 10. Tâche 005 (`src/react/`) : installer React (`react`, `react-dom`, `@types/react`, `@types/react-dom`), implémenter `<GlazeCanvas>` et un premier scénario Shadertoy dans `src/scenario/`. **Terminée (`d7e986a`).**
-11. Tâche 006 (`src/core/view` + Fractale) : implémenter `View`, conversion écran → scène, `pan`, `zoom`, intégration `view` + `onMount` dans `<GlazeCanvas>`, et scénario Mandelbrot en `on-demand`. **En cours.**
+11. Tâche 006 (`src/core/view` + Fractale) : implémenter `View`, conversion écran → scène, `pan`, `zoom`, intégration `view` + `onMount` dans `<GlazeCanvas>`, et scénario Mandelbrot en `on-demand`. **Terminée (`34ee09e`).**
 
 ## Amorce pour reprendre une session
 
