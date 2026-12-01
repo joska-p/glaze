@@ -1,3 +1,20 @@
+# glaze — Règles projet (minimal)
+
+- **Langue & vocabulaire** : respecter [docs/04-glossaire.md](docs/04-glossaire.md) pour les noms, commentaires et échanges.
+- **Décisions & questions** : ne jamais contredire [docs/03-decisions.md](docs/03-decisions.md) ni trancher une question de [docs/06-questions-ouvertes.md](docs/06-questions-ouvertes.md) — en cas de doute, s'arrêter et demander (une question à la fois).
+- **Code & prototypage** : diffs petits et lisibles, fidèles à [docs/02-charte.md](docs/02-charte.md). Phase de prototypage : ne pas écrire de tests sauf demande explicite.
+- **Vérification** : après modification de code, lancer `vp check` (et `vp test` uniquement si des tests existent pour la tâche).
+- **Portée** : ne modifier que les fichiers liés à la demande.
+
+## Chargement minimal selon la tâche
+
+Ne charger que le strict nécessaire :
+
+- **Démarrage générique (« lis docs/START.md… »)** → [docs/START.md](docs/START.md)
+- **Session de décision / cadrage** → [docs/00-lisez-moi.md](docs/00-lisez-moi.md)
+- **Implémentation / prototype** → fiche `docs/tasks/NNN-*.md` (si présente) + [docs/02-charte.md](docs/02-charte.md) + [docs/04-glossaire.md](docs/04-glossaire.md)
+- **Review / analyse** → [docs/02-charte.md](docs/02-charte.md) + [docs/03-decisions.md](docs/03-decisions.md) + fichiers ciblés
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web
