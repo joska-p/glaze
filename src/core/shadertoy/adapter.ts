@@ -1,29 +1,9 @@
-import type { PipelineDescription } from '../pipeline/index.ts';
-import { Uniforms } from '../pipeline/index.ts';
+import type { PipelineDescription } from '../pipeline/types.ts';
+import { Uniforms } from '../pipeline/Uniforms.ts';
+import type { ShadertoyAdapter, ShadertoyAdapterOptions, ShadertoyFrameInput } from './types.ts';
 
 const FRAME_RATE_WINDOW_SECONDS = 0.5;
 const INITIAL_FRAME_RATE = 60;
-
-export interface ShadertoyAdapterOptions {
-    readonly fragmentShader: string;
-    readonly uniforms?: Uniforms;
-    readonly passId?: string;
-}
-
-export interface ShadertoyFrameInput {
-    readonly width: number;
-    readonly height: number;
-    readonly elapsedSeconds: number;
-    readonly deltaSeconds: number;
-    readonly frameIndex: number;
-}
-
-export interface ShadertoyAdapter {
-    readonly description: PipelineDescription;
-    readonly uniforms: Uniforms;
-    updateFrame: (input: ShadertoyFrameInput) => void;
-    reset: () => void;
-}
 
 function wrapShadertoyFragment(source: string): string {
     return `#version 300 es
@@ -106,7 +86,7 @@ export function createShadertoyAdapter(options: ShadertoyAdapterOptions): Shader
                 iTimeDelta: input.deltaSeconds,
                 iFrameRate: frameRate,
                 iFrame: input.frameIndex,
-                iDate: computeDateVector(new Date()),
+                iDate: computeDateVector(input.now ?? new Date()),
             },
             { notify: false },
         );

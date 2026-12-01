@@ -1,29 +1,16 @@
-import { Clock } from './clock.ts';
-
-export type FrameMode = 'continuous' | 'on-demand';
-
-export interface FrameInfo {
-    timestampMilliseconds: number;
-    deltaSeconds: number;
-    elapsedSeconds: number;
-    ticksDue: number;
-    frameIndex: number;
-}
-
-export interface FrameSchedulerOptions {
-    mode?: FrameMode;
-    clock?: Clock;
-    onFrame: (frame: FrameInfo) => void;
-}
+import { Clock } from './Clock.ts';
+import type { FrameInfo, FrameMode, FrameSchedulerOptions } from './types.ts';
 
 /**
  * Décide quand produire une frame (en mode continu ou à la demande via render gate). S'appuie sur
- * requestAnimationFrame sans connaître le GPU.
+ * un planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU.
  */
 export class FrameScheduler {
     readonly clock: Clock;
     private mode: FrameMode;
     private readonly onFrame: (frame: FrameInfo) => void;
+    private readonly requestFrame: (callback: FrameRequestCallback) => number;
+    private readonly cancelFrame: (handle: number) => void;
     private animationFrameHandle: number | null = null;
     private running = false;
     private dirty = true;
@@ -34,6 +21,10 @@ export class FrameScheduler {
         this.mode = options.mode ?? 'continuous';
         this.clock = options.clock ?? new Clock();
         this.onFrame = options.onFrame;
+        this.requestFrame =
+            options.requestFrame ?? ((callback) => globalThis.requestAnimationFrame(callback));
+        this.cancelFrame =
+            options.cancelFrame ?? ((handle) => globalThis.cancelAnimationFrame(handle));
     }
 
     get currentMode(): FrameMode {
@@ -68,7 +59,7 @@ export class FrameScheduler {
     stop(): void {
         this.running = false;
         if (this.animationFrameHandle !== null) {
-            cancelAnimationFrame(this.animationFrameHandle);
+            this.cancelFrame(this.animationFrameHandle);
             this.animationFrameHandle = null;
         }
     }
@@ -78,7 +69,7 @@ export class FrameScheduler {
     }
 
     private scheduleNextFrame(): void {
-        this.animationFrameHandle = requestAnimationFrame(this.handleAnimationFrame);
+        this.animationFrameHandle = this.requestFrame(this.handleAnimationFrame);
     }
 
     private readonly handleAnimationFrame = (timestampMilliseconds: number): void => {

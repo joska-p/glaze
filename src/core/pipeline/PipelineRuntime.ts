@@ -1,17 +1,18 @@
-import type { PassCadence, PipelineDescription } from './description.ts';
-import { Uniforms } from './uniforms.ts';
-import { CompiledPassProgram } from './webgl-program.ts';
-
-export interface PipelineRuntimeOptions {
-    gl: WebGL2RenderingContext;
-    description: PipelineDescription;
-    uniforms?: Uniforms;
-    onInvalidate?: () => void;
-}
+import { CompiledPassProgram } from './CompiledPassProgram.ts';
+import type { PassCadence, PassDescription, PipelineRuntimeOptions } from './types.ts';
+import { Uniforms } from './Uniforms.ts';
 
 interface CompiledPass {
     readonly cadence: PassCadence;
     readonly program: CompiledPassProgram;
+}
+
+function createVertexArray(gl: WebGL2RenderingContext): WebGLVertexArrayObject {
+    const vertexArray = gl.createVertexArray();
+    if (!vertexArray) {
+        throw new Error('Impossible de créer le VertexArrayObject WebGL2.');
+    }
+    return vertexArray;
 }
 
 /**
@@ -32,24 +33,8 @@ export class PipelineRuntime {
         this.gl = options.gl;
         this.uniforms = options.uniforms ?? new Uniforms();
         this.onInvalidate = options.onInvalidate;
-
-        const vertexArray = this.gl.createVertexArray();
-        if (!vertexArray) {
-            throw new Error('Impossible de créer le VertexArrayObject WebGL2.');
-        }
-        this.vertexArray = vertexArray;
-
-        try {
-            for (const pass of options.description.passes) {
-                this.passes.push({
-                    cadence: pass.cadence,
-                    program: new CompiledPassProgram(this.gl, pass.id, pass.fragmentShader),
-                });
-            }
-        } catch (error) {
-            this.releaseGpuResources();
-            throw error;
-        }
+        this.vertexArray = createVertexArray(this.gl);
+        this.compilePasses(options.description.passes);
 
         this.unsubscribeUniforms = this.uniforms.onChange(() => {
             this.onInvalidate?.();
@@ -93,6 +78,20 @@ export class PipelineRuntime {
         this.disposed = true;
         this.unsubscribeUniforms();
         this.releaseGpuResources();
+    }
+
+    private compilePasses(passes: readonly PassDescription[]): void {
+        try {
+            for (const pass of passes) {
+                this.passes.push({
+                    cadence: pass.cadence,
+                    program: new CompiledPassProgram(this.gl, pass.id, pass.fragmentShader),
+                });
+            }
+        } catch (error) {
+            this.releaseGpuResources();
+            throw error;
+        }
     }
 
     private executeInitPasses(): void {

@@ -1,3 +1,5 @@
+import type { ClockOptions, ClockStep } from './types.ts';
+
 /**
  * Plafond de sécurité limitant le nombre de ticks exécutés sur une seule frame afin d'éviter la
  * spirale de la mort lors d'un ralentissement ou d'un retour d'onglet.
@@ -5,18 +7,6 @@
 export const MAX_TICKS_PER_FRAME = 8;
 
 const DEFAULT_TICK_INTERVAL_SECONDS = 1 / 60;
-
-export interface ClockOptions {
-    tickIntervalSeconds?: number;
-    speed?: number;
-    paused?: boolean;
-}
-
-export interface ClockStep {
-    ticksDue: number;
-    elapsedSeconds: number;
-    tickCount: number;
-}
 
 function normalizePositive(value: number | undefined, fallback: number): number {
     if (value === undefined || !Number.isFinite(value) || value <= 0) {

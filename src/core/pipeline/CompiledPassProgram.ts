@@ -1,4 +1,5 @@
-import type { Uniforms, UniformValue } from './uniforms.ts';
+import type { UniformValue } from './types.ts';
+import type { Uniforms } from './Uniforms.ts';
 
 // Triangle plein écran sans tampon de sommets : trois sommets couvrent [-1, 1]².
 const FULLSCREEN_VERTEX_SHADER = `#version 300 es

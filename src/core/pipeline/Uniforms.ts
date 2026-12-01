@@ -1,10 +1,4 @@
-export type UniformValue =
-    | number
-    | readonly [number, number]
-    | readonly [number, number, number]
-    | readonly [number, number, number, number];
-
-export type UniformChangeListener = () => void;
+import type { UniformChangeListener, UniformValue } from './types.ts';
 
 /**
  * Contrôleur d'uniforms créé hors du canvas et partagé entre l'interface et le runtime. Ignore tout
