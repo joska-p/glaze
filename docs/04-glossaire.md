@@ -10,6 +10,10 @@ Le glossaire fait foi pour le vocabulaire : code, commentaires, discussions.
 | **Tick**                   | Un pas discret de simulation.                                                                                                                                     |
 | **Tick interval**          | Durée entre deux ticks, réglable.                                                                                                                                 |
 | **Ticks dus**              | Nombre entier de ticks à exécuter pour la frame courante.                                                                                                         |
+| **Cellule**                | Une case de la grille d'un automate cellulaire, vivante ou morte.                                                                                                 |
+| **Voisinage**              | Les cellules adjacentes qu'une cellule lit pour calculer son état suivant.                                                                                        |
+| **Génération**             | L'état de la grille d'un automate après un tick.                                                                                                                  |
+| **R-pentomino**            | Motif initial classique de Conway (cinq cellules) qui évolue longtemps avant de se stabiliser.                                                                    |
 | **Frame**                  | Un rendu produit pour l'affichage. Peut avoir lieu avec ou sans tick.                                                                                             |
 | **Frame scheduler**        | Décide quand produire une frame (continu ou à la demande). S'appuie sur `requestAnimationFrame`, qui n'est que le mécanisme du navigateur.                        |
 | **Render gate**            | Désigne le comportement « ne redessiner que si nécessaire », aussi appelé render on demand. Porté par le frame scheduler.                                         |
