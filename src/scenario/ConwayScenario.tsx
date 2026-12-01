@@ -70,7 +70,7 @@ void main() {
     // Le pinceau couvre le segment parcouru depuis la frame précédente : même à cadence lente,
     // le trait reste continu au lieu de laisser des trous entre deux positions.
     vec2 scene = 2.0 * gl_FragCoord.xy / uGridSize - 1.0;
-    float brushRadius = 6.0 / uGridSize.x; // trois cellules de rayon
+    float brushRadius = 3.0 / uGridSize.x; // trois cellules de diametre
     bool paints =
         uPointerPressed > 0.5 &&
         distanceToSegment(scene, uPointerPreviousPosition, uPointerPosition) < brushRadius;
