@@ -1,6 +1,6 @@
 # glaze — Lisez-moi : point d'entrée de la mémoire de projet
 
-_Version 0.6 · 1er décembre 2026 · scaffolding Vite+ en place (`06afc60`), découpage initial acté (D-29, D-30), aucun code métier écrit_
+_Version 0.7 · 1er décembre 2026 · scaffolding Vite+ en place (`06afc60`), Q-15 et Q-16 tranchées (D-31, D-32), prêt pour les contrats de la première tranche_
 
 ## Comment utiliser ces fichiers
 
@@ -50,9 +50,8 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 2. Session 3 : scénario de la fractale. **Terminée.**
 3. Session 4 : découpage en paquets (Q-01, Q-02, Q-03) et vérification de `AGENTS.md`. **Terminée.**
 4. Tâche 001 : amorçage du monorepo (`06afc60`). **Terminée.**
-5. Session 5 et suivantes : première tranche (Shadertoy minimal), tâches 002, 003…
-
-Les questions Q-15 et Q-16, nées du scénario de l'automate, restent à traiter dans une session de décision avant la première tranche de contrats.
+5. Session 5 : clôture de Q-15 et Q-16 (D-31, D-32). **Terminée.**
+6. Session 6 et suivantes : première tranche (Shadertoy minimal — contrats puis implémentation), tâches 002, 003…
 
 ## Amorce pour reprendre une session
 
@@ -69,3 +68,4 @@ Texte à coller au début d'une nouvelle conversation, avec les fichiers à char
 | 2       | 1er décembre 2026 | Scénario de l'automate (Conway comme banc d'essai) terminé : D-14 à D-25, Q-09 reformulée, Q-08 précisée, Q-13 et Q-14 ouvertes puis fermées, Q-15 et Q-16 ouvertes. Document découpé en fichiers. v0.4 |
 | 3       | 1er décembre 2026 | Scénario de la fractale (Mandelbrot simple) terminé : D-26 à D-28, Q-06 fermée. v0.5                                                                                                                    |
 | 4       | 1er décembre 2026 | Découpage initial (un seul paquet, dossiers `src/core/`, `src/react/`, `src/scenario/`) et format de description actés : D-29 à D-30, Q-01 à Q-03 fermées. `AGENTS.md` déjà en place. v0.6              |
+| 5       | 1er décembre 2026 | Q-15 et Q-16 tranchées (D-31 : cadence `init` + `reset()` sur runtime/pipeline ; D-32 : statu quo D-18 sur les bords). v0.7                                                                             |
