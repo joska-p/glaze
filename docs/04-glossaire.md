@@ -1,0 +1,30 @@
+# glaze — Glossaire
+
+Le glossaire fait foi pour le vocabulaire : code, commentaires, discussions.
+
+| Terme                     | Définition                                                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Glaze**                 | Nom de la bibliothèque GPU.                                                                                                                                |
+| **Consumer**              | Code qui utilise glaze : une expérience, son interface, une façade. Décide de la logique propre à l'expérience (interactions, registre de motifs, outils). |
+| **Clock**                 | Source du temps. Transforme le temps réel en ticks dus. Ignore tout du rendu et du GPU.                                                                    |
+| **Tick**                  | Un pas discret de simulation.                                                                                                                              |
+| **Tick interval**         | Durée entre deux ticks, réglable.                                                                                                                          |
+| **Ticks dus**             | Nombre entier de ticks à exécuter pour la frame courante.                                                                                                  |
+| **Frame**                 | Un rendu produit pour l'affichage. Peut avoir lieu avec ou sans tick.                                                                                      |
+| **Frame scheduler**       | Décide quand produire une frame (continu ou à la demande). S'appuie sur `requestAnimationFrame`, qui n'est que le mécanisme du navigateur.                 |
+| **Render gate**           | Désigne le comportement « ne redessiner que si nécessaire », aussi appelé render on demand. Porté par le frame scheduler.                                  |
+| **Invalidate**            | Signaler qu'une frame doit être produite.                                                                                                                  |
+| **Pass**                  | Un shader qui écrit dans une cible (écran ou texture).                                                                                                     |
+| **Resource**              | Texture ou framebuffer, avec ou sans feedback.                                                                                                             |
+| **Pipeline**              | Graphe de passes décrit comme donnée.                                                                                                                      |
+| **Blit**                  | Copier ou dessiner une texture vers une cible, généralement par un quad plein écran. Le mot « blip » employé en session était un blit.                     |
+| **Ping-pong**             | Deux textures alternées : lecture de l'une, écriture dans l'autre. Aussi appelé feedback.                                                                  |
+| **Brush pass**            | Passe écrite par l'auteur qui injecte les valeurs du pointeur dans la texture d'état.                                                                      |
+| **Uniform**               | Valeur transmise au shader.                                                                                                                                |
+| **Controller**            | Objet créé hors du canvas et injecté dedans (clock, view, uniforms).                                                                                       |
+| **Control**               | Descripteur de paramètre (type, bornes, valeur par défaut) qu'une UI peut afficher. L'auteur fournit ses propres rendus.                                   |
+| **View**                  | Transformation de zoom et pan.                                                                                                                             |
+| **Adapter**               | Couche de compatibilité (par exemple Shadertoy).                                                                                                           |
+| **Facade**                | Couche React fine au-dessus du cœur.                                                                                                                       |
+| **Description / Runtime** | La description dit quoi, le runtime l'exécute.                                                                                                             |
+| **Experiment**            | Une expérience de PG\_LAB.                                                                                                                                 |

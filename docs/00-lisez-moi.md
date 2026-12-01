@@ -1,0 +1,69 @@
+# glaze — Lisez-moi : point d'entrée de la mémoire de projet
+
+_Version 0.4 · 1er décembre 2026 · aucun code n'a été écrit à ce stade_
+
+## Comment utiliser ces fichiers
+
+Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaze. Ils sont faits pour être donnés en contexte à un agent ou à une future session de travail. Chaque session ne charge que ce dont elle a besoin (voir plus bas).
+
+- Les **décisions** (`03-decisions.md`) sont fermées : on ne les rediscute pas sans raison explicite.
+- Les **questions ouvertes** (`06-questions-ouvertes.md`) ne doivent jamais être tranchées par un agent. En cas d'ambiguïté, l'agent s'arrête et demande.
+- Le **glossaire** (`04-glossaire.md`) fait foi pour le vocabulaire : code, commentaires, discussions.
+
+## Quoi charger
+
+| Fichier                     | Contenu                                                       | Quand le charger                                                        |
+| --------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `00-lisez-moi.md`           | Ce fichier : rappel, processus, plan, amorce, journal         | toujours                                                                |
+| `02-charte.md`              | Charte de code                                                | toujours                                                                |
+| `03-decisions.md`           | Décisions fermées                                             | toujours                                                                |
+| `04-glossaire.md`           | Vocabulaire                                                   | toujours                                                                |
+| `06-questions-ouvertes.md`  | Questions non tranchées                                       | toujours                                                                |
+| `01-contexte-et-besoins.md` | Contexte, nature du projet, besoins, expériences de référence | session de cadrage ou de découpage                                      |
+| `05-architecture.md`        | Modules candidats, règles de dépendance, outillage            | session de découpage en paquets                                         |
+| `07-workflow.md`            | Rôles, boucle d'une tâche de code, règle de fin de session    | session de workflow ou de rédaction d'`AGENTS.md`                       |
+| `scenarios/01-shadertoy.md` | Scénario du visualiseur type Shadertoy                        | quand on travaille sur ce scénario ou sur les contrats qui en découlent |
+| `scenarios/02-automate.md`  | Scénario de l'automate cellulaire                             | idem                                                                    |
+
+## Rappel essentiel
+
+- glaze est une boîte à outils de rendu GPU (WebGL2, fragment shaders) en TypeScript, avec un cœur sans React et une façade React fine. Ce n'est pas un god lib.
+- L'auteur est à l'aise en code mais **débutant sur le jargon graphique** et veut **comprendre lui-même le code produit** : diffs petits et lisibles, tout mot nouveau entre au glossaire.
+- Critère de réussite global (D-11) : ré-exprimer les trois expériences de référence (Shadertoy, automate cellulaire, fractale) sans cas particulier dans le noyau.
+
+## Processus et suite
+
+| Étape | Contenu                                                                      | Statut                                                              |
+| ----- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1     | Charte de code                                                               | v0 écrite, à valider                                                |
+| 2     | Glossaire                                                                    | v0 écrit, à enrichir                                                |
+| 3     | Scénarios d'usage (3)                                                        | Shadertoy ébauché ; automate terminé (session 2) ; fractale à faire |
+| 4     | Découpage en paquets et règles de dépendance                                 | à faire                                                             |
+| 5     | Contrats (types et interfaces, sans implémentation) pour la première tranche | à faire                                                             |
+| 6     | Décisions (une fiche courte par choix)                                       | abandonné, le tableau de `03-decisions.md` en tient lieu            |
+| 7     | Garde-fous et `AGENTS.md`                                                    | à faire                                                             |
+| 8     | Plan de tâches par tranches verticales                                       | à faire                                                             |
+
+## Plan ajusté
+
+1. Session 2 : scénario de l'automate cellulaire. **Terminée.**
+2. Session 3 : scénario de la fractale.
+3. Session 4 : découpage en paquets (Q-01, Q-02, Q-03), puis rédaction de `AGENTS.md`.
+4. Tâche 001 : amorçage du monorepo (opencode).
+5. Session 5 et suivantes : première tranche (Shadertoy minimal), tâches 002, 003…
+
+Les questions Q-15 et Q-16, nées du scénario de l'automate, restent à traiter dans une session de décision avant la première tranche de contrats.
+
+## Amorce pour reprendre une session
+
+Texte à coller au début d'une nouvelle conversation, avec les fichiers à charger en pièces jointes :
+
+> Tu m'aides à cadrer une bibliothèque de rendu GPU en TypeScript (WebGL2, façade React) nommée glaze, pour mon laboratoire personnel PG\_LAB. Voici les fichiers de cadrage (v0.4) : lisez-moi, charte, décisions, glossaire, questions ouvertes, plus \[autres fichiers utiles\]. Ils font foi. Respecte les décisions D-01 à D-25 et le glossaire. Ne tranche aucune question ouverte sans me la poser. Aujourd'hui, nous travaillons sur : \[sujet\]. Écris le code, les noms et les commentaires selon la charte de code. N'écris aucun code avant que je te le demande.
+
+## Journal des sessions
+
+| Session | Date              | Résultat                                                                                                                                                                                                |
+| ------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 1er décembre 2026 | Cadrage initial, v0.1                                                                                                                                                                                   |
+| 1 bis   | 1er décembre 2026 | Workflow défini (`07-workflow.md`)                                                                                                                                                                      |
+| 2       | 1er décembre 2026 | Scénario de l'automate (Conway comme banc d'essai) terminé : D-14 à D-25, Q-09 reformulée, Q-08 précisée, Q-13 et Q-14 ouvertes puis fermées, Q-15 et Q-16 ouvertes. Document découpé en fichiers. v0.4 |
