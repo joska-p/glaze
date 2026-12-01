@@ -1,6 +1,6 @@
 # glaze — Lisez-moi : point d'entrée de la mémoire de projet
 
-_Version 0.9 · 1er décembre 2026 · première tranche en cours : `src/core/time`, `src/core/pipeline` et `src/core/shadertoy` implémentés ; reste `src/react/` (`<GlazeCanvas>`) et scénario Shadertoy_
+_Version 0.11 · 1er décembre 2026 · deuxième tranche cadrée (Fractale / `src/core/view`, D-37 à D-39) ; implémentation en cours_
 
 ## Comment utiliser ces fichiers
 
@@ -55,7 +55,8 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 7. Tâche 002 (`src/core/time`) : `Clock` et `FrameScheduler`. **Terminée.**
 8. Tâche 003 (`src/core/pipeline`) : `Uniforms`, `PipelineDescription`, `PipelineRuntime` WebGL2. **Terminée.**
 9. Tâche 004 (`src/core/shadertoy`) : `createShadertoyAdapter` (Shadertoy minimal). **Terminée.**
-10. Tâche 005 (`src/react/`) : installer React (`react`, `react-dom`, `@types/react`, `@types/react-dom`), implémenter `<GlazeCanvas>` et un premier scénario Shadertoy dans `src/scenario/`. **À faire.**
+10. Tâche 005 (`src/react/`) : installer React (`react`, `react-dom`, `@types/react`, `@types/react-dom`), implémenter `<GlazeCanvas>` et un premier scénario Shadertoy dans `src/scenario/`. **Terminée (`d7e986a`).**
+11. Tâche 006 (`src/core/view` + Fractale) : implémenter `View`, conversion écran → scène, `pan`, `zoom`, intégration `view` + `onMount` dans `<GlazeCanvas>`, et scénario Mandelbrot en `on-demand`. **En cours.**
 
 ## Amorce pour reprendre une session
 
@@ -75,3 +76,5 @@ Texte à coller au début d'une nouvelle conversation, avec les fichiers à char
 | 5       | 1er décembre 2026 | Q-15 et Q-16 tranchées (D-31 : cadence `init` + `reset()` sur runtime/pipeline ; D-32 : statu quo D-18 sur les bords). v0.7                                                                                                                                                                                                     |
 | 6       | 1er décembre 2026 | Contrats de la première tranche (Shadertoy minimal) figés : D-33 (`MAX_TICKS_PER_FRAME = 8`, Q-04), D-34 (périmètre Shadertoy minimal, Q-07), D-35 (`dispose()` explicite, Q-10), D-36 (contrats `time`, `pipeline`, `shadertoy`, `react`). v0.8                                                                                |
 | 7       | 1er décembre 2026 | Implémentation du cœur de la première tranche : `src/core/time` (`Clock`, `FrameScheduler`), `src/core/pipeline` (`Uniforms`, `PipelineDescription`, `PipelineRuntime`), `src/core/shadertoy` (`createShadertoyAdapter`), conformité `vp check`. Prochaine étape : `<GlazeCanvas>` dans `src/react/` + scénario Shadertoy. v0.9 |
+| 8       | 1er décembre 2026 | Clôture documentaire de la Tâche 005 (première tranche Shadertoy minimal terminée : `src/react/GlazeCanvas.tsx`, `src/scenario/ShadertoyScenario.tsx`, `vp check` OK). v0.10                                                                                                                                                    |
+| 9       | 1er décembre 2026 | Cadrage de la deuxième tranche (Fractale / `src/core/view`) : D-37 (`view` + uniforms + `invalidate`), D-38 (`onMount`), D-39 (contrats tranche 2). v0.11                                                                                                                                                                       |

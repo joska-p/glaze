@@ -31,7 +31,9 @@ export function GlazeCanvas({
     pipeline,
     uniforms,
     clock,
+    view,
     mode = 'continuous',
+    onMount,
     onBeforeFrame,
     onError,
     className,
@@ -40,10 +42,12 @@ export function GlazeCanvas({
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const schedulerRef = useRef<FrameScheduler | null>(null);
     const modeRef = useRef(mode);
+    const onMountRef = useRef(onMount);
     const onBeforeFrameRef = useRef(onBeforeFrame);
     const onErrorRef = useRef(onError);
 
     modeRef.current = mode;
+    onMountRef.current = onMount;
     onBeforeFrameRef.current = onBeforeFrame;
     onErrorRef.current = onError;
 
@@ -84,6 +88,16 @@ export function GlazeCanvas({
                     if (!runtime) {
                         return;
                     }
+                    if (view) {
+                        runtime.uniforms.setMany(
+                            {
+                                uViewCenter: [view.center.x, view.center.y],
+                                uViewZoom: view.zoom,
+                                uResolution: [canvas.width, canvas.height],
+                            },
+                            { notify: false },
+                        );
+                    }
                     onBeforeFrameRef.current?.({
                         frame,
                         width: canvas.width,
@@ -106,6 +120,10 @@ export function GlazeCanvas({
 
         schedulerRef.current = scheduler;
 
+        const unsubscribeView = view?.subscribe(() => {
+            scheduler?.invalidate();
+        });
+
         const resizeObserver = new ResizeObserver(() => {
             if (syncCanvasDrawingBuffer(canvas)) {
                 scheduler.invalidate();
@@ -114,14 +132,19 @@ export function GlazeCanvas({
         resizeObserver.observe(canvas);
 
         scheduler.start();
+        const cleanupMount = onMountRef.current?.(canvas);
 
         return () => {
+            if (typeof cleanupMount === 'function') {
+                cleanupMount();
+            }
+            unsubscribeView?.();
             resizeObserver.disconnect();
             scheduler.dispose();
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [pipeline, uniforms, clock]);
+    }, [pipeline, uniforms, clock, view]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }
