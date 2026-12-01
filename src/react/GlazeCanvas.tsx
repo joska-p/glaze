@@ -1,11 +1,56 @@
 import { useEffect, useRef } from 'react';
 
 import { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
+import type { Pointer } from '../core/pointer/Pointer.ts';
 import { FrameScheduler } from '../core/time/FrameScheduler.ts';
+import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
+import type { Point2D } from '../core/view/types.ts';
 import type { GlazeCanvasProps } from './types.ts';
 
 function toError(value: unknown): Error {
     return value instanceof Error ? value : new Error(String(value));
+}
+
+function readPointerPosition(canvas: HTMLCanvasElement, event: PointerEvent): Point2D {
+    const rect = canvas.getBoundingClientRect();
+    const point = clientToCanvasPoint(event.clientX, event.clientY, rect);
+    return screenToScene(point, { width: rect.width, height: rect.height });
+}
+
+/** Branche les événements du pointeur sur le canvas (D-42) et renvoie la fonction de débranchement. */
+function bindPointerEvents(canvas: HTMLCanvasElement, pointer: Pointer): () => void {
+    const handlePointerDown = (event: PointerEvent) => {
+        if (event.button !== 0) {
+            return;
+        }
+        pointer.press(readPointerPosition(canvas, event));
+    };
+    const handlePointerMove = (event: PointerEvent) => {
+        pointer.move(readPointerPosition(canvas, event));
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+        if (event.button !== 0) {
+            return;
+        }
+        pointer.release();
+    };
+    const handlePointerRelease = () => {
+        pointer.release();
+    };
+
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerup', handlePointerUp);
+    canvas.addEventListener('pointercancel', handlePointerRelease);
+    canvas.addEventListener('pointerleave', handlePointerRelease);
+
+    return () => {
+        canvas.removeEventListener('pointerdown', handlePointerDown);
+        canvas.removeEventListener('pointermove', handlePointerMove);
+        canvas.removeEventListener('pointerup', handlePointerUp);
+        canvas.removeEventListener('pointercancel', handlePointerRelease);
+        canvas.removeEventListener('pointerleave', handlePointerRelease);
+    };
 }
 
 function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
@@ -32,6 +77,7 @@ export function GlazeCanvas({
     uniforms,
     clock,
     view,
+    pointer,
     mode = 'continuous',
     onMount,
     onBeforeFrame,
@@ -98,6 +144,19 @@ export function GlazeCanvas({
                             { notify: false },
                         );
                     }
+                    if (pointer) {
+                        runtime.uniforms.setMany(
+                            {
+                                uPointerPosition: [pointer.position.x, pointer.position.y],
+                                uPointerPreviousPosition: [
+                                    pointer.previousPosition.x,
+                                    pointer.previousPosition.y,
+                                ],
+                                uPointerPressed: pointer.pressed ? 1 : 0,
+                            },
+                            { notify: false },
+                        );
+                    }
                     onBeforeFrameRef.current?.({
                         frame,
                         width: canvas.width,
@@ -105,6 +164,7 @@ export function GlazeCanvas({
                         uniforms: runtime.uniforms,
                     });
                     runtime.render(frame.ticksDue);
+                    pointer?.endFrame();
                 },
             });
         } catch (error) {
@@ -124,6 +184,11 @@ export function GlazeCanvas({
             scheduler?.invalidate();
         });
 
+        const unsubscribePointer = pointer?.subscribe(() => {
+            scheduler?.invalidate();
+        });
+        const unbindPointer = pointer ? bindPointerEvents(canvas, pointer) : null;
+
         const resizeObserver = new ResizeObserver(() => {
             if (syncCanvasDrawingBuffer(canvas)) {
                 scheduler.invalidate();
@@ -139,12 +204,14 @@ export function GlazeCanvas({
                 cleanupMount();
             }
             unsubscribeView?.();
+            unsubscribePointer?.();
+            unbindPointer?.();
             resizeObserver.disconnect();
             scheduler.dispose();
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [pipeline, uniforms, clock, view]);
+    }, [pipeline, uniforms, clock, view, pointer]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }

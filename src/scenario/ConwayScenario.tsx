@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
+import { Pointer } from '../core/pointer/Pointer.ts';
 import { Clock } from '../core/time/Clock.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
 import type { GlazeFrameContext } from '../react/types.ts';
@@ -39,6 +40,42 @@ void main() {
     }
 
     fragColor = vec4(vec3(alive), 1.0);
+}
+`;
+
+const BRUSH_FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+
+uniform sampler2D uState;
+uniform vec2 uGridSize;
+uniform vec2 uPointerPosition;
+uniform vec2 uPointerPreviousPosition;
+uniform float uPointerPressed;
+
+out vec4 fragColor;
+
+float distanceToSegment(vec2 point, vec2 start, vec2 end) {
+    vec2 segment = end - start;
+    float segmentLengthSquared = dot(segment, segment);
+    float projection = segmentLengthSquared > 0.0
+        ? clamp(dot(point - start, segment) / segmentLengthSquared, 0.0, 1.0)
+        : 0.0;
+    return length(point - (start + projection * segment));
+}
+
+void main() {
+    ivec2 cell = ivec2(gl_FragCoord.xy);
+    float alive = texelFetch(uState, cell, 0).r;
+
+    // Le pinceau couvre le segment parcouru depuis la frame précédente : même à cadence lente,
+    // le trait reste continu au lieu de laisser des trous entre deux positions.
+    vec2 scene = 2.0 * gl_FragCoord.xy / uGridSize - 1.0;
+    float brushRadius = 6.0 / uGridSize.x; // trois cellules de rayon
+    bool paints =
+        uPointerPressed > 0.5 &&
+        distanceToSegment(scene, uPointerPreviousPosition, uPointerPosition) < brushRadius;
+
+    fragColor = vec4(vec3(paints ? 1.0 : alive), 1.0);
 }
 `;
 
@@ -115,6 +152,13 @@ const CONWAY_PIPELINE: PipelineDescription = {
             target: { resource: 'state' },
         },
         {
+            id: 'brush',
+            cadence: 'frame',
+            fragmentShader: BRUSH_FRAGMENT_SHADER,
+            reads: [{ uniform: 'uState', resource: 'state' }],
+            target: { resource: 'state' },
+        },
+        {
             id: 'step',
             cadence: 'tick',
             fragmentShader: STEP_FRAGMENT_SHADER,
@@ -145,8 +189,14 @@ export function ConwayScenario() {
         uniformsRef.current = new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] });
     }
 
+    const pointerRef = useRef<Pointer | null>(null);
+    if (!pointerRef.current) {
+        pointerRef.current = new Pointer();
+    }
+
     const clock = clockRef.current;
     const uniforms = uniformsRef.current;
+    const pointer = pointerRef.current;
 
     function handleBeforeFrame(context: GlazeFrameContext): void {
         uniforms.set('uResolution', [context.width, context.height], { notify: false });
@@ -158,6 +208,7 @@ export function ConwayScenario() {
                 pipeline={CONWAY_PIPELINE}
                 uniforms={uniforms}
                 clock={clock}
+                pointer={pointer}
                 onBeforeFrame={handleBeforeFrame}
                 onError={(error) => setErrorMessage(error.message)}
                 style={{ display: 'block', width: '100%', height: '100%' }}
