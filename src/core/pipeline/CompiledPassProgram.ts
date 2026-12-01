@@ -17,6 +17,12 @@ interface ActiveUniform {
     readonly glType: number;
 }
 
+/** Association entre un uniform de type sampler et l'unité de texture déjà liée par le runtime. */
+export interface SamplerBinding {
+    readonly uniform: string;
+    readonly unit: number;
+}
+
 function compileShader(
     gl: WebGL2RenderingContext,
     shaderType: number,
@@ -181,13 +187,20 @@ export class CompiledPassProgram {
         this.activeUniforms = collectActiveUniforms(gl, this.program);
     }
 
-    draw(uniforms: Uniforms): void {
+    draw(uniforms: Uniforms, samplerBindings: readonly SamplerBinding[]): void {
         this.gl.useProgram(this.program);
 
         for (const [name, value] of uniforms.entries()) {
             const target = this.activeUniforms.get(name);
             if (target) {
                 uploadUniformValue(this.gl, target, value);
+            }
+        }
+
+        for (const binding of samplerBindings) {
+            const target = this.activeUniforms.get(binding.uniform);
+            if (target) {
+                this.gl.uniform1i(target.location, binding.unit);
             }
         }
 

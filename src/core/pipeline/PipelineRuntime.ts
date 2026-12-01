@@ -1,11 +1,23 @@
 import { CompiledPassProgram } from './CompiledPassProgram.ts';
-import type { PassCadence, PassDescription, PipelineRuntimeOptions } from './types.ts';
+import type { SamplerBinding } from './CompiledPassProgram.ts';
+import { CompiledResource } from './CompiledResource.ts';
+import type {
+    PassCadence,
+    PassDescription,
+    PassRead,
+    PassTarget,
+    PipelineRuntimeOptions,
+    ResourceDescription,
+} from './types.ts';
 import { Uniforms } from './Uniforms.ts';
 import { assertValidPipelineDescription } from './validateDescription.ts';
 
 interface CompiledPass {
     readonly cadence: PassCadence;
     readonly program: CompiledPassProgram;
+    readonly reads: readonly PassRead[];
+    readonly target: PassTarget;
+    readonly samplerBindings: readonly SamplerBinding[];
 }
 
 function createVertexArray(gl: WebGL2RenderingContext): WebGLVertexArrayObject {
@@ -25,6 +37,7 @@ export class PipelineRuntime {
     private readonly gl: WebGL2RenderingContext;
     private readonly vertexArray: WebGLVertexArrayObject;
     private readonly passes: CompiledPass[] = [];
+    private readonly resources = new Map<string, CompiledResource>();
     private readonly onInvalidate: (() => void) | undefined;
     private readonly unsubscribeUniforms: () => void;
     private needsInit = true;
@@ -37,7 +50,14 @@ export class PipelineRuntime {
         this.uniforms = options.uniforms ?? new Uniforms();
         this.onInvalidate = options.onInvalidate;
         this.vertexArray = createVertexArray(this.gl);
-        this.compilePasses(options.description.passes);
+
+        try {
+            this.compileResources(options.description.resources ?? []);
+            this.compilePasses(options.description.passes);
+        } catch (error) {
+            this.releaseGpuResources();
+            throw error;
+        }
 
         this.unsubscribeUniforms = this.uniforms.onChange(() => {
             this.onInvalidate?.();
@@ -62,7 +82,6 @@ export class PipelineRuntime {
             throw new Error('PipelineRuntime a été libéré et ne peut plus effectuer de rendu.');
         }
 
-        this.gl.viewport(0, 0, this.gl.drawingBufferWidth, this.gl.drawingBufferHeight);
         this.gl.bindVertexArray(this.vertexArray);
 
         if (this.needsInit) {
@@ -71,7 +90,9 @@ export class PipelineRuntime {
         }
 
         this.executeFrameAndTickPasses(ticksDue);
+
         this.gl.bindVertexArray(null);
+        this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
     }
 
     dispose(): void {
@@ -83,24 +104,29 @@ export class PipelineRuntime {
         this.releaseGpuResources();
     }
 
+    private compileResources(resources: readonly ResourceDescription[]): void {
+        for (const resource of resources) {
+            this.resources.set(resource.id, new CompiledResource(this.gl, resource));
+        }
+    }
+
     private compilePasses(passes: readonly PassDescription[]): void {
-        try {
-            for (const pass of passes) {
-                this.passes.push({
-                    cadence: pass.cadence,
-                    program: new CompiledPassProgram(this.gl, pass.id, pass.fragmentShader),
-                });
-            }
-        } catch (error) {
-            this.releaseGpuResources();
-            throw error;
+        for (const pass of passes) {
+            const reads = pass.reads ?? [];
+            this.passes.push({
+                cadence: pass.cadence,
+                program: new CompiledPassProgram(this.gl, pass.id, pass.fragmentShader),
+                reads,
+                target: pass.target,
+                samplerBindings: reads.map((read, unit) => ({ uniform: read.uniform, unit })),
+            });
         }
     }
 
     private executeInitPasses(): void {
         for (const pass of this.passes) {
             if (pass.cadence === 'init') {
-                pass.program.draw(this.uniforms);
+                this.executePass(pass);
             }
         }
     }
@@ -108,13 +134,65 @@ export class PipelineRuntime {
     private executeFrameAndTickPasses(ticksDue: number): void {
         for (const pass of this.passes) {
             if (pass.cadence === 'frame') {
-                pass.program.draw(this.uniforms);
+                this.executePass(pass);
             } else if (pass.cadence === 'tick') {
                 for (let tick = 0; tick < ticksDue; tick += 1) {
-                    pass.program.draw(this.uniforms);
+                    this.executePass(pass);
                 }
             }
         }
+    }
+
+    private executePass(pass: CompiledPass): void {
+        const feedback = this.passReadsItsTarget(pass);
+
+        this.bindTarget(pass.target, feedback);
+        this.bindReadTextures(pass.reads);
+        pass.program.draw(this.uniforms, pass.samplerBindings);
+        this.swapFeedback(pass.target, feedback);
+    }
+
+    private passReadsItsTarget(pass: CompiledPass): boolean {
+        const target = pass.target;
+        if (target === 'screen') {
+            return false;
+        }
+        return pass.reads.some((read) => read.resource === target.resource);
+    }
+
+    private bindTarget(target: PassTarget, feedback: boolean): void {
+        if (target === 'screen') {
+            this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
+            this.gl.viewport(0, 0, this.gl.drawingBufferWidth, this.gl.drawingBufferHeight);
+            return;
+        }
+
+        const resource = this.requireResource(target.resource);
+        this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, resource.targetFramebuffer(feedback));
+        this.gl.viewport(0, 0, resource.width, resource.height);
+    }
+
+    private bindReadTextures(reads: readonly PassRead[]): void {
+        for (const [unit, read] of reads.entries()) {
+            const resource = this.requireResource(read.resource);
+            this.gl.activeTexture(this.gl.TEXTURE0 + unit);
+            this.gl.bindTexture(this.gl.TEXTURE_2D, resource.readingTexture);
+        }
+    }
+
+    private swapFeedback(target: PassTarget, feedback: boolean): void {
+        if (target === 'screen' || !feedback) {
+            return;
+        }
+        this.requireResource(target.resource).swap();
+    }
+
+    private requireResource(id: string): CompiledResource {
+        const resource = this.resources.get(id);
+        if (!resource) {
+            throw new Error(`Ressource inconnue : "${id}".`);
+        }
+        return resource;
     }
 
     private releaseGpuResources(): void {
@@ -122,6 +200,12 @@ export class PipelineRuntime {
             pass.program.dispose();
         }
         this.passes.length = 0;
+
+        for (const resource of this.resources.values()) {
+            resource.dispose();
+        }
+        this.resources.clear();
+
         this.gl.deleteVertexArray(this.vertexArray);
     }
 }
