@@ -16,18 +16,18 @@ Regarde la demande de l'utilisateur (ou, s'il dit simplement « continue », lis
 ## 2. Démarrer immédiatement
 
 - **En mode Décision / Cadrage :**
-  - N'écris **aucun code**.
-  - Résume en 2-3 lignes où on en est, puis pose **une seule question claire** pour avancer sur le sujet.
-  - Ne tranche jamais une question de `06-questions-ouvertes.md` sans accord explicite.
+    - N'écris **aucun code**.
+    - Résume en 2-3 lignes où on en est, puis pose **une seule question claire** pour avancer sur le sujet.
+    - Ne tranche jamais une question de `06-questions-ouvertes.md` sans accord explicite.
 - **En mode Implémentation / Prototype :**
-  - Si un point est ambigu ou touche à une question ouverte, **arrête-toi et demande** avant de coder.
-  - Écris un diff petit et lisible, en respectant le glossaire (`04-glossaire.md`) et la charte (`02-charte.md`).
-  - **Pas de tests par défaut** pendant la phase de prototypage (sauf demande explicite).
-  - Vérifie avec `vp check` (format, lint, types).
+    - Si un point est ambigu ou touche à une question ouverte, **arrête-toi et demande** avant de coder.
+    - Écris un diff petit et lisible, en respectant le glossaire (`04-glossaire.md`) et la charte (`02-charte.md`).
+    - **Pas de tests par défaut** pendant la phase de prototypage (sauf demande explicite).
+    - Vérifie avec `vp check` (format, lint, types).
 - **En mode Analyse :**
-  - Reste factuel, cite les fichiers et symboles vérifiés, et propose des options concrètes sans modifier le code.
+    - Reste factuel, cite les fichiers et symboles vérifiés, et propose des options concrètes sans modifier le code.
 - **En mode Review :**
-  - Vérifie la conformité à la charte (`02-charte.md`), aux décisions (`03-decisions.md`) et au glossaire (`04-glossaire.md`), puis liste les points bloquants / suggestions de façon concise.
+    - Vérifie la conformité à la charte (`02-charte.md`), aux décisions (`03-decisions.md`) et au glossaire (`04-glossaire.md`), puis liste les points bloquants / suggestions de façon concise.
 
 ## 3. Clôturer la session
 

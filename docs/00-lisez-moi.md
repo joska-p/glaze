@@ -1,6 +1,6 @@
 # glaze — Lisez-moi : point d'entrée de la mémoire de projet
 
-_Version 0.8 · 1er décembre 2026 · contrats de la première tranche figés (D-33 à D-36), prêt pour l'implémentation (Shadertoy minimal)_
+_Version 0.9 · 1er décembre 2026 · première tranche en cours : `src/core/time`, `src/core/pipeline` et `src/core/shadertoy` implémentés ; reste `src/react/` (`<GlazeCanvas>`) et scénario Shadertoy_
 
 ## Comment utiliser ces fichiers
 
@@ -52,7 +52,10 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 4. Tâche 001 : amorçage du monorepo (`06afc60`). **Terminée.**
 5. Session 5 : clôture de Q-15 et Q-16 (D-31, D-32). **Terminée.**
 6. Session 6 : contrats de la première tranche (Shadertoy minimal — Q-04, Q-07, Q-10). **Terminée.**
-7. Tâche 002 et suivantes : implémentation de la première tranche (Shadertoy minimal).
+7. Tâche 002 (`src/core/time`) : `Clock` et `FrameScheduler`. **Terminée.**
+8. Tâche 003 (`src/core/pipeline`) : `Uniforms`, `PipelineDescription`, `PipelineRuntime` WebGL2. **Terminée.**
+9. Tâche 004 (`src/core/shadertoy`) : `createShadertoyAdapter` (Shadertoy minimal). **Terminée.**
+10. Tâche 005 (`src/react/`) : installer React (`react`, `react-dom`, `@types/react`, `@types/react-dom`), implémenter `<GlazeCanvas>` et un premier scénario Shadertoy dans `src/scenario/`. **À faire.**
 
 ## Amorce pour reprendre une session
 
@@ -62,12 +65,13 @@ Texte à coller au début d'une nouvelle conversation, avec les fichiers à char
 
 ## Journal des sessions
 
-| Session | Date              | Résultat                                                                                                                                                                                                                                         |
-| ------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1       | 1er décembre 2026 | Cadrage initial, v0.1                                                                                                                                                                                                                            |
-| 1 bis   | 1er décembre 2026 | Workflow défini (`07-workflow.md`)                                                                                                                                                                                                               |
-| 2       | 1er décembre 2026 | Scénario de l'automate (Conway comme banc d'essai) terminé : D-14 à D-25, Q-09 reformulée, Q-08 précisée, Q-13 et Q-14 ouvertes puis fermées, Q-15 et Q-16 ouvertes. Document découpé en fichiers. v0.4                                          |
-| 3       | 1er décembre 2026 | Scénario de la fractale (Mandelbrot simple) terminé : D-26 à D-28, Q-06 fermée. v0.5                                                                                                                                                             |
-| 4       | 1er décembre 2026 | Découpage initial (un seul paquet, dossiers `src/core/`, `src/react/`, `src/scenario/`) et format de description actés : D-29 à D-30, Q-01 à Q-03 fermées. `AGENTS.md` déjà en place. v0.6                                                       |
-| 5       | 1er décembre 2026 | Q-15 et Q-16 tranchées (D-31 : cadence `init` + `reset()` sur runtime/pipeline ; D-32 : statu quo D-18 sur les bords). v0.7                                                                                                                      |
-| 6       | 1er décembre 2026 | Contrats de la première tranche (Shadertoy minimal) figés : D-33 (`MAX_TICKS_PER_FRAME = 8`, Q-04), D-34 (périmètre Shadertoy minimal, Q-07), D-35 (`dispose()` explicite, Q-10), D-36 (contrats `time`, `pipeline`, `shadertoy`, `react`). v0.8 |
+| Session | Date              | Résultat                                                                                                                                                                                                                                                                                                                        |
+| ------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 1er décembre 2026 | Cadrage initial, v0.1                                                                                                                                                                                                                                                                                                           |
+| 1 bis   | 1er décembre 2026 | Workflow défini (`07-workflow.md`)                                                                                                                                                                                                                                                                                              |
+| 2       | 1er décembre 2026 | Scénario de l'automate (Conway comme banc d'essai) terminé : D-14 à D-25, Q-09 reformulée, Q-08 précisée, Q-13 et Q-14 ouvertes puis fermées, Q-15 et Q-16 ouvertes. Document découpé en fichiers. v0.4                                                                                                                         |
+| 3       | 1er décembre 2026 | Scénario de la fractale (Mandelbrot simple) terminé : D-26 à D-28, Q-06 fermée. v0.5                                                                                                                                                                                                                                            |
+| 4       | 1er décembre 2026 | Découpage initial (un seul paquet, dossiers `src/core/`, `src/react/`, `src/scenario/`) et format de description actés : D-29 à D-30, Q-01 à Q-03 fermées. `AGENTS.md` déjà en place. v0.6                                                                                                                                      |
+| 5       | 1er décembre 2026 | Q-15 et Q-16 tranchées (D-31 : cadence `init` + `reset()` sur runtime/pipeline ; D-32 : statu quo D-18 sur les bords). v0.7                                                                                                                                                                                                     |
+| 6       | 1er décembre 2026 | Contrats de la première tranche (Shadertoy minimal) figés : D-33 (`MAX_TICKS_PER_FRAME = 8`, Q-04), D-34 (périmètre Shadertoy minimal, Q-07), D-35 (`dispose()` explicite, Q-10), D-36 (contrats `time`, `pipeline`, `shadertoy`, `react`). v0.8                                                                                |
+| 7       | 1er décembre 2026 | Implémentation du cœur de la première tranche : `src/core/time` (`Clock`, `FrameScheduler`), `src/core/pipeline` (`Uniforms`, `PipelineDescription`, `PipelineRuntime`), `src/core/shadertoy` (`createShadertoyAdapter`), conformité `vp check`. Prochaine étape : `<GlazeCanvas>` dans `src/react/` + scénario Shadertoy. v0.9 |

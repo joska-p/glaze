@@ -5,6 +5,7 @@
 - **Code & prototypage** : diffs petits et lisibles, fidèles à [docs/02-charte.md](docs/02-charte.md). Phase de prototypage : ne pas écrire de tests sauf demande explicite.
 - **Vérification** : après modification de code, lancer `vp check` (et `vp test` uniquement si des tests existent pour la tâche).
 - **Portée** : ne modifier que les fichiers liés à la demande.
+- **Conventions** : [docs/conventions/README.md]
 
 ## Chargement minimal selon la tâche
 
