@@ -1,6 +1,6 @@
 # glaze — Lisez-moi : point d'entrée de la mémoire de projet
 
-_Version 0.17 · 1er décembre 2026 · quatrième tranche implémentée (pointeur + pinceau, D-42) ; note sur les écouteurs d'événements_
+_Version 0.18 · 1er décembre 2026 · cinquième tranche cadrée (Shadertoy étendu, D-43)_
 
 ## Comment utiliser ces fichiers
 
@@ -44,7 +44,7 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 | 5     | Contrats (types et interfaces, sans implémentation) pour la première tranche | terminé (session 6, D-33 à D-36)                                                 |
 | 6     | Décisions (une fiche courte par choix)                                       | abandonné, le tableau de `03-decisions.md` en tient lieu                         |
 | 7     | Garde-fous et `AGENTS.md`                                                    | `AGENTS.md` en place ; garde-fous de lint (Q-12) à faire                         |
-| 8     | Plan de tâches par tranches verticales                                       | tranche 4 terminée (tâche 010)                                                   |
+| 8     | Plan de tâches par tranches verticales                                       | tranche 5 cadrée (tâches 011–012)                                                |
 
 ## Plan ajusté
 
@@ -64,6 +64,9 @@ Ces fichiers sont la mémoire des sessions de décision du projet PG\_LAB / glaz
 14. Tâche 009 (`src/scenario/`) : scénario Conway minimal (init + tick + frame), sans UI. **Terminée (`vp check` OK).**
 15. Session 13 : cadrage de la tranche 4 (pointeur et pinceau, Q-09). **Terminée (D-42).**
 16. Tâche 010 (`src/core/pointer` + pinceau Conway) : contrôleur `Pointer`, prop `pointer` et uniformes dans `<GlazeCanvas>`, passe `brush` dans `ConwayScenario`. **Terminée (`vp check` OK).**
+17. Session 16 : cadrage de la tranche 5 (Shadertoy étendu, Q-07). **Terminée (D-43).**
+18. Tâche 011 (`src/core/shadertoy`) : `iMouse` fidèle, `dispose()`, scénario mis à jour. **À faire.**
+19. Tâche 012 (`src/core/shadertoy` + scénario) : buffers A–D, `iChannel0..3`, `Common`, multipass. **À faire.**
 
 ## Amorce pour reprendre une session
 
@@ -91,3 +94,4 @@ Texte à coller au début d'une nouvelle conversation, avec les fichiers à char
 | 13      | 1er décembre 2026 | Cadrage de la quatrième tranche (pointeur + pinceau) : D-42 (contrôleur `Pointer` injecté, instantané `position`/`previousPosition` en repère D-27, `pressed` bouton gauche, uniformes auto-injectés, événements branchés par `<GlazeCanvas>`, gestes au consumer ; passe `brush` Conway avant `step`), Q-09 fermée. Glossaire : pointeur, position précédente. Prochaine étape : tâche 010. v0.15 |
 | 14      | 1er décembre 2026 | Tâche 010 implémentée : `src/core/pointer` (`Pointer`, `endFrame()`), prop `pointer` et uniformes `uPointerPosition`/`uPointerPreviousPosition`/`uPointerPressed` dans `<GlazeCanvas>`, invalidation au mouvement, et passe `brush` dans `ConwayScenario` (trait continu par segment). `vp check` OK. v0.16                                                                                        |
 | 15      | 1er décembre 2026 | Revue des écouteurs d'événements : chaque ajout a son retrait et les cleanups sont appelés, donc aucun cumul. Deux jeux d'écouteurs indépendants coexistent quand pointeur et pan/zoom sont combinés (D-24, D-42) ; pas de centralisation, le consumer gère les conflits (D-19, D-23). Note ajoutée au lisez-moi. v0.17                                                                            |
+| 16      | 1er décembre 2026 | Cadrage de la tranche 5 (Shadertoy étendu) : D-43 (iMouse fidèle, iChannel0..3 par passe, buffers A–D multipass avec feedback, Common, ressources externes déclarées ; hors périmètre cubemap, son, vidéo, images URL, iChannelResolution/iChannelTime), Q-07 complétée. Glossaire : iMouse, canal, buffer Shadertoy, Common. Prochaine étape : tâche 011. v0.18                                   |

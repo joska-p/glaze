@@ -39,3 +39,7 @@ Le glossaire fait foi pour le vocabulaire : code, commentaires, discussions.
 | **Facade**                 | Couche React fine au-dessus du cœur.                                                                                                                                         |
 | **Description / Runtime**  | La description dit quoi, le runtime l'exécute.                                                                                                                               |
 | **Experiment**             | Une expérience de PG\_LAB.                                                                                                                                                   |
+| **iMouse**                 | Uniforme Shadertoy du pointeur : `xy` position en pixels (négative hors appui), `zw` point du dernier clic, les signes de `z` et `w` encodant l'état (D-43).                 |
+| **Canal (Shadertoy)**      | Entrée `iChannel0..3` d'une passe Shadertoy, liée à un buffer ou à une ressource déclarée (D-43).                                                                            |
+| **Buffer (Shadertoy)**     | Ressource intermédiaire A–D d'un projet Shadertoy, cible d'une passe et lue par les passes suivantes via un canal (D-43).                                                    |
+| **Common (Shadertoy)**     | Bloc de code partagé préfixé au source de chaque passe d'un projet Shadertoy (D-43).                                                                                         |
