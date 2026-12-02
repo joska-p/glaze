@@ -1,10 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import type { InputManager } from '../core/input/InputManager.ts';
-import type { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
 import type { Pointer } from '../core/pointer/Pointer.ts';
+import type { SurfaceRegistry } from '../core/surface/SurfaceRegistry.ts';
 import type { Clock } from '../core/time/Clock.ts';
 import type { FrameInfo, FrameMode } from '../core/time/types.ts';
 import type { View } from '../core/view/View.ts';
@@ -26,10 +25,15 @@ export interface GlazeControllers {
     readonly pointer: Pointer | null;
     readonly clock: Clock | null;
     readonly uniforms: Uniforms;
-    /** Le canvas du <GlazeCanvas> le plus proche, renseigné après son premier rendu. */
-    readonly canvasRef: { current: HTMLCanvasElement | null };
-    /** Gestionnaire d'entrées unifié sur le canvas, créé par <GlazeCanvas>. */
-    readonly inputManagerRef: { current: InputManager | null };
+}
+
+/**
+ * Valeur unique du contexte : les contrôleurs partagés et le registre où le canvas publie sa
+ * surface. Les deux champs restent distincts même s'ils transitent ensemble.
+ */
+export interface GlazeContextValue {
+    readonly controllers: GlazeControllers;
+    readonly surfaceRegistry: SurfaceRegistry;
 }
 
 /**
@@ -52,8 +56,6 @@ export interface GlazeCanvasProps {
     readonly onMount?: (canvas: HTMLCanvasElement) => (() => void) | void;
     readonly onBeforeFrame?: (context: GlazeFrameContext) => void;
     readonly onError?: (error: Error) => void;
-    /** Appelé après la création du PipelineRuntime (contexte WebGL disponible). */
-    readonly onRuntimeReady?: (runtime: PipelineRuntime) => void;
     readonly className?: string;
     readonly style?: CSSProperties;
 }

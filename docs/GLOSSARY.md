@@ -8,6 +8,8 @@ and free of implementation details.
 | **Glaze**                 | The GPU rendering toolkit.                                                                               |
 | **Consumer**              | Code that uses glaze: an experiment, its UI or a facade. Owns experiment-specific logic.                 |
 | **Controller**            | Object created outside the canvas and shared with it, such as `View`, `Pointer`, `Clock` or `Uniforms`.  |
+| **Surface**               | What a canvas owns: its element, input manager, pipeline runtime and frame scheduler.                    |
+| **Surface registry**      | Observable that publishes the current surface from the canvas to the controls.                           |
 | **Clock**                 | Time source. Turns real time into ticks due and knows nothing about rendering.                           |
 | **Tick**                  | One discrete simulation step.                                                                            |
 | **Tick interval**         | Duration between two ticks.                                                                              |
@@ -35,7 +37,7 @@ and free of implementation details.
 | **View**                  | 2D zoom and pan transform.                                                                               |
 | **Adapter**               | Compatibility layer, for example Shadertoy.                                                              |
 | **Facade**                | Thin React layer over the core.                                                                          |
-| **Provider**              | React component that currently creates and shares controllers. Its role is under review.                 |
+| **Provider**              | React component that creates and shares controllers, and owns the empty surface registry.                |
 | **Description / Runtime** | The description says what; the runtime executes it.                                                      |
 | **Experiment**            | A PG_LAB experience built with glaze.                                                                    |
 | **iMouse**                | Shadertoy pointer uniform: `xy` position, `zw` last click, signs encoding button state.                  |

@@ -1,9 +1,9 @@
 import { createContext } from 'react';
 
-import type { GlazeControllers } from './types.ts';
+import type { GlazeContextValue } from './types.ts';
 
 /**
- * Contexte des contrôleurs partagés entre la façade et l'interface du consumer. `null` signifie
- * qu'aucun <GlazeProvider> n'est présent ; les hooks refusent alors de s'exécuter.
+ * Contexte unique du provider : contrôleurs partagés et registre de la surface du canvas. `null`
+ * signifie qu'aucun <GlazeProvider> n'est présent ; les hooks refusent alors de s'exécuter.
  */
-export const GlazeContext = createContext<GlazeControllers | null>(null);
+export const GlazeContext = createContext<GlazeContextValue | null>(null);

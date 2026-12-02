@@ -1,13 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-import type { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
 import { Clock } from '../core/time/Clock.ts';
 import { CameraControls } from '../react/CameraControls.tsx';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
 import { GlazeProvider } from '../react/GlazeProvider.tsx';
-import { useClock } from '../react/hooks.ts';
+import { useClock, useSurface } from '../react/hooks.ts';
 
 const GRID_SIZE = 128;
 
@@ -181,12 +180,17 @@ const CONWAY_PIPELINE: PipelineDescription = {
     ],
 };
 
-function Controls({ onReset }: { onReset: () => void }) {
+function Controls() {
     const [paused, setPaused] = useState(false);
     const clock = useClock();
+    const surface = useSurface();
 
     function handleTogglePause(): void {
         setPaused(clock.togglePause());
+    }
+
+    function handleReset(): void {
+        surface?.runtime.reset();
     }
 
     return (
@@ -211,7 +215,7 @@ function Controls({ onReset }: { onReset: () => void }) {
             <button type="button" onClick={() => clock.step()}>
                 Step
             </button>
-            <button type="button" onClick={onReset}>
+            <button type="button" onClick={handleReset}>
                 Reset
             </button>
         </div>
@@ -221,31 +225,22 @@ function Controls({ onReset }: { onReset: () => void }) {
 /** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong. */
 export function ConwayScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const runtimeRef = useRef<PipelineRuntime | null>(null);
-
-    function handleReset(): void {
-        runtimeRef.current?.reset();
-    }
+    const [clock] = useState(() => new Clock({ tickIntervalSeconds: TICK_INTERVAL_SECONDS }));
+    const [uniforms] = useState(() => new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] }));
 
     return (
-        <GlazeProvider
-            clock={new Clock({ tickIntervalSeconds: TICK_INTERVAL_SECONDS })}
-            uniforms={new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] })}
-        >
+        <GlazeProvider clock={clock} uniforms={uniforms}>
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <GlazeCanvas
                     pipeline={CONWAY_PIPELINE}
                     onError={(error) => setErrorMessage(error.message)}
-                    onRuntimeReady={(runtime) => {
-                        runtimeRef.current = runtime;
-                    }}
                     style={{ display: 'block', width: '100%', height: '100%' }}
                     onBeforeFrame={() => {
                         console.log('render');
                     }}
                 />
                 <CameraControls enablePan={true} enableZoom={true} />
-                <Controls onReset={handleReset} />
+                <Controls />
                 {errorMessage && (
                     <div
                         role="alert"

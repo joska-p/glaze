@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { View } from '../core/view/View.ts';
-import { useGlaze } from './hooks.ts';
+import { useGlaze, useSurface } from './hooks.ts';
 
 const DEFAULT_PAN_BUTTON = 1;
 const DEFAULT_ZOOM_FACTOR = 1.1;
@@ -19,9 +19,10 @@ const DEFAULT_ZOOM_FACTOR = 1.1;
  * </GlazeProvider>
  * ```
  *
- * Il récupère le canvas depuis le registre du contexte et s'abonne à l' `InputManager` unifié. Le
- * pan utilise le bouton du milieu par défaut ; le zoom utilise la molette centrée sur le curseur.
- * Aucun conflit avec le clic gauche (pointeur) car ce sont des entrées distinctes.
+ * Il récupère la surface du <GlazeCanvas> via le registre du contexte et s'abonne à
+ * l'`InputManager` unifié. Le pan utilise le bouton du milieu par défaut ; le zoom utilise la
+ * molette centrée sur le curseur. Aucun conflit avec le clic gauche (pointeur) car ce sont des
+ * entrées distinctes.
  *
  * @todo Geste tactile (pinch-to-zoom, drag multi-doigt) : pas encore implémenté. L'InputManager est
  *   déjà conçu pour accueillir des abonnés `touchstart`/`touchmove`/`touchend` sans ajouter
@@ -47,19 +48,16 @@ export function CameraControls({
     panButton = DEFAULT_PAN_BUTTON,
     zoomFactor = DEFAULT_ZOOM_FACTOR,
 }: CameraControlsProps) {
-    const { view: contextView, canvasRef, inputManagerRef } = useGlaze();
+    const { view: contextView } = useGlaze();
+    const surface = useSurface();
     const view = viewProp ?? contextView;
 
     useEffect(() => {
-        if (!view || (!enablePan && !enableZoom)) {
+        if (!view || !surface || (!enablePan && !enableZoom)) {
             return undefined;
         }
 
-        const canvas = canvasRef.current;
-        const manager = inputManagerRef.current;
-        if (!canvas || !manager) {
-            return undefined;
-        }
+        const { canvas, inputManager: manager } = surface;
 
         const unsubscribes: (() => void)[] = [];
 
@@ -138,7 +136,7 @@ export function CameraControls({
         return () => {
             unsubscribes.forEach((unsubscribe) => unsubscribe());
         };
-    }, [view, enablePan, enableZoom, panButton, zoomFactor, canvasRef]);
+    }, [view, surface, enablePan, enableZoom, panButton, zoomFactor]);
 
     return null;
 }

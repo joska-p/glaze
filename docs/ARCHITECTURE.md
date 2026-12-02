@@ -60,6 +60,14 @@ One package, with these folder boundaries:
   `pointermove`, `pointerup`, `pointercancel`, `pointerleave`) and dispatches to named subscribers.
 - It is used by the canvas for the pointer and by `CameraControls` for pan/zoom.
 
+### `core/surface`
+
+- `GlazeSurface` is what a canvas owns: its element, `InputManager`, `PipelineRuntime` and
+  `FrameScheduler`.
+- `SurfaceRegistry` is a small observable. The canvas publishes its surface on mount and clears it on
+  unmount; consumers subscribe. `get` and `subscribe` have stable identities so React can read the
+  registry with `useSyncExternalStore`.
+
 ### `core/shadertoy`
 
 - `createShadertoyAdapter` wraps a `mainImage` shader into a `PipelineDescription` and `Uniforms`.
@@ -70,27 +78,23 @@ One package, with these folder boundaries:
 ## React facade
 
 - `GlazeProvider` creates default `View`, `Pointer`, `Clock` and `Uniforms`, accepts overrides,
-  accepts `null` to disable a controller, and exposes them through `GlazeContext`.
-- `GlazeCanvas` reads the context, creates the WebGL2 context, `InputManager`, `PipelineRuntime` and
-  `FrameScheduler`, wires pointer events, injects frame uniforms, observes resizes and cleans up.
-- `CameraControls` reads the canvas and input manager from the context registries and wires pan and
-  zoom.
-- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`.
+  accepts `null` to disable a controller, and exposes them together with an empty
+  `SurfaceRegistry` through a single `GlazeContext` value.
+- `GlazeCanvas` reads the context, owns the GPU surface, creates the WebGL2 context, `InputManager`,
+  `PipelineRuntime` and `FrameScheduler`, wires pointer events, injects frame uniforms, observes
+  resizes, publishes the surface in the registry and cleans up.
+- `CameraControls` reads the published surface through `useSurface` and wires pan and zoom on its
+  `InputManager`. It no longer depends on mount or effect order.
+- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`, `useSurface`.
 
 ### Current weak points
 
-- **Provider / canvas split.** The provider creates controllers; the canvas wires them, owns the
-  runtime and scheduler, and injects frame uniforms. The split is not clean yet.
-- **Registries mixed into the controller context.** `GlazeControllers` also carries `canvasRef` and
-  `inputManagerRef`. These exist so `CameraControls` can find the canvas; they are not controllers.
-- **Ordering dependency.** `CameraControls` reads the registries in an effect. It works because of
-  mount/effect order, not because of a declarative dependency.
 - **Provider is currently required.** `useGlaze` throws without a provider, although the previous
   docs described local fallbacks. This is an implementation gap, not a settled design.
 - **Two camera-control styles coexist.** `FractalScenario` uses `pan`/`zoom` through `onMount`;
   `ConwayScenario` uses `CameraControls`.
-- **Escape hatches.** `GlazeCanvas` exposes `onMount`, `onBeforeFrame` and `onRuntimeReady`. Their
-  long-term role is unclear.
+- **Escape hatches.** `GlazeCanvas` still exposes `onMount` and `onBeforeFrame`. Their long-term role
+  is unclear now that `useSurface` gives access to the canvas and runtime.
 - **Frame uniform policy in React.** `uResolution`, `uView*` and `uPointer*` are injected by the
   facade. It is not obvious that this belongs in React rather than in the core runtime.
 
@@ -104,7 +108,8 @@ One package, with these folder boundaries:
 
 ## Frame flow
 
-1. `PipelineRuntime` compiles the description.
+1. `GlazeCanvas` creates the WebGL context, `InputManager`, `PipelineRuntime` (which compiles the
+   description) and `FrameScheduler`, then publishes the surface in the registry.
 2. `FrameScheduler.start()` schedules an animation frame.
 3. On each tick of the animation frame, the clock returns the ticks due. The scheduler renders if
    the mode is continuous, if it was invalidated, or if ticks are due.
@@ -117,10 +122,9 @@ One package, with these folder boundaries:
 - What should the React surface be: provider + canvas + hooks, a single component, or primitives?
 - Who creates controllers, and who owns their lifecycle? How do we keep identities stable without
   forcing a provider?
-- Who owns the WebGL context, runtime and scheduler lifecycle?
-- Should `CameraControls` receive the canvas explicitly instead of reading a registry?
 - Should frame uniform injection live in the core runtime?
-- Do we need `onMount`, `onBeforeFrame` and `onRuntimeReady`?
-- Is multi-canvas a goal, or explicitly out of scope?
+- Do we still need `onMount` and `onBeforeFrame` now that `useSurface` exposes the canvas and runtime?
+- Is multi-canvas a goal, or explicitly out of scope? If so, how does one provider choose between
+  several surfaces?
 - When do we add `iMouse`, Shadertoy channels/buffers/`Common`, cubemaps, sound or video?
 - Does object manipulation or hit-testing belong in the core, or in an experiment?

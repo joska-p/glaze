@@ -6,7 +6,7 @@ import { FrameScheduler } from '../core/time/FrameScheduler.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
 import { applyFrameUniforms } from './frameUniforms.ts';
-import { useGlaze } from './hooks.ts';
+import { useGlaze, useSurfaceRegistry } from './hooks.ts';
 import type { GlazeCanvasProps } from './types.ts';
 import { useLatest } from './useLatest.ts';
 
@@ -37,7 +37,9 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
 
 /**
  * Façade React fine au-dessus de PipelineRuntime et FrameScheduler. Les contrôleurs viennent du
- * <GlazeProvider> ; toute valeur qui change à chaque frame reste hors de l'état React.
+ * <GlazeProvider> ; le canvas possède la surface GPU et la publie dans le registre du provider, que
+ * les contrôles lisent via `useSurface`. Toute valeur qui change à chaque frame reste hors de
+ * l'état React.
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
     const {
@@ -46,18 +48,18 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         onMount,
         onBeforeFrame,
         onError,
-        onRuntimeReady,
         className,
         style,
     } = props;
-    const { clock, uniforms, view, pointer, canvasRef, inputManagerRef } = useGlaze();
+    const { clock, uniforms, view, pointer } = useGlaze();
+    const surfaceRegistry = useSurfaceRegistry();
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const schedulerRef = useRef<FrameScheduler | null>(null);
     const modeRef = useLatest(mode);
     const onMountRef = useLatest(onMount);
     const onBeforeFrameRef = useLatest(onBeforeFrame);
     const onErrorRef = useLatest(onError);
-    const onRuntimeReadyRef = useLatest(onRuntimeReady);
 
     useEffect(() => {
         schedulerRef.current?.setMode(mode);
@@ -71,8 +73,6 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
 
         syncCanvasDrawingBuffer(canvas);
 
-        inputManagerRef.current = new InputManager(canvas);
-
         const gl = canvas.getContext('webgl2');
         if (!gl) {
             const error = new Error('Impossible d’initialiser un contexte WebGL2.');
@@ -80,6 +80,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             return;
         }
 
+        const inputManager = new InputManager(canvas);
         let runtime: PipelineRuntime | null = null;
         let scheduler: FrameScheduler | null = null;
 
@@ -117,6 +118,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             });
         } catch (error) {
             runtime?.dispose();
+            inputManager.dispose();
             const normalized = toError(error);
             if (onErrorRef.current) {
                 onErrorRef.current(normalized);
@@ -128,7 +130,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
 
         schedulerRef.current = scheduler;
 
-        onRuntimeReadyRef.current?.(runtime);
+        surfaceRegistry.set({ canvas, inputManager, runtime, scheduler });
 
         const unsubscribeView = view?.subscribe(() => {
             scheduler?.invalidate();
@@ -140,30 +142,27 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
 
         const unsubscribes: (() => void)[] = [];
         if (pointer) {
-            const manager = inputManagerRef.current;
-            if (manager) {
-                unsubscribes.push(
-                    manager.subscribePointerDown((event) => {
-                        if (event.button !== 0) {
-                            return;
-                        }
-                        pointer.press(readPointerPosition(canvas, event));
-                    }),
-                );
-                unsubscribes.push(
-                    manager.subscribePointerMove((event) => {
-                        pointer.move(readPointerPosition(canvas, event));
-                    }),
-                );
-                unsubscribes.push(
-                    manager.subscribePointerUp((event) => {
-                        if (event.button !== 0) {
-                            return;
-                        }
-                        pointer.release();
-                    }),
-                );
-            }
+            unsubscribes.push(
+                inputManager.subscribePointerDown((event) => {
+                    if (event.button !== 0) {
+                        return;
+                    }
+                    pointer.press(readPointerPosition(canvas, event));
+                }),
+            );
+            unsubscribes.push(
+                inputManager.subscribePointerMove((event) => {
+                    pointer.move(readPointerPosition(canvas, event));
+                }),
+            );
+            unsubscribes.push(
+                inputManager.subscribePointerUp((event) => {
+                    if (event.button !== 0) {
+                        return;
+                    }
+                    pointer.release();
+                }),
+            );
         }
 
         const resizeObserver = new ResizeObserver(() => {
@@ -177,20 +176,20 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         const cleanupMount = onMountRef.current?.(canvas);
 
         return () => {
+            surfaceRegistry.set(null);
             if (typeof cleanupMount === 'function') {
                 cleanupMount();
             }
             unsubscribeView?.();
             unsubscribePointer?.();
             unsubscribes.forEach((unsubscribe) => unsubscribe());
-            inputManagerRef.current?.dispose();
-            inputManagerRef.current = null;
+            inputManager.dispose();
             resizeObserver.disconnect();
             scheduler.dispose();
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [pipeline, uniforms, clock, view, pointer]);
+    }, [pipeline, uniforms, clock, view, pointer, surfaceRegistry]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }
