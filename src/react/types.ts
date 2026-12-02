@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import type { InputManager } from '../core/input/InputManager.ts';
 import type { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
@@ -25,6 +26,10 @@ export interface GlazeControllers {
     readonly pointer: Pointer | null;
     readonly clock: Clock | null;
     readonly uniforms: Uniforms;
+    /** Le canvas du <GlazeCanvas> le plus proche, renseigné après son premier rendu. */
+    readonly canvasRef: { current: HTMLCanvasElement | null };
+    /** Gestionnaire d'entrées unifié sur le canvas, créé par <GlazeCanvas>. */
+    readonly inputManagerRef: { current: InputManager | null };
 }
 
 /**

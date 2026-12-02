@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import type { InputManager } from '../core/input/InputManager.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
 import { Pointer } from '../core/pointer/Pointer.ts';
 import { Clock } from '../core/time/Clock.ts';
@@ -14,12 +15,16 @@ import type { GlazeControllers, GlazeProviderProps } from './types.ts';
  * React.
  */
 export function GlazeProvider({ children, ...overrides }: GlazeProviderProps) {
+    const canvasRef = { current: null as HTMLCanvasElement | null };
+    const inputManagerRef = { current: null as InputManager | null };
     const value = useMemo<GlazeControllers>(
         () => ({
             view: overrides.view === undefined ? new View() : overrides.view,
             pointer: overrides.pointer === undefined ? new Pointer() : overrides.pointer,
             clock: overrides.clock === undefined ? new Clock() : overrides.clock,
             uniforms: overrides.uniforms ?? new Uniforms(),
+            canvasRef,
+            inputManagerRef,
         }),
         [overrides.view, overrides.pointer, overrides.clock, overrides.uniforms],
     );

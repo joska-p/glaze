@@ -4,6 +4,7 @@ import type { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
 import { Clock } from '../core/time/Clock.ts';
+import { CameraControls } from '../react/CameraControls.tsx';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
 import { GlazeProvider } from '../react/GlazeProvider.tsx';
 import { useClock } from '../react/hooks.ts';
@@ -113,14 +114,18 @@ precision highp float;
 
 uniform sampler2D uState;
 uniform vec2 uResolution;
+uniform vec2 uViewCenter;
+uniform float uViewZoom;
 
 out vec4 fragColor;
 
 void main() {
     // La grille reste carrée et centrée : elle occupe [-1, 1] sur le plus petit côté de l'écran.
+    // La view déplace et zoome la scène affichée (uViewCenter / uViewZoom).
     float halfScale = 0.5 * min(uResolution.x, uResolution.y);
     vec2 scene = (gl_FragCoord.xy - 0.5 * uResolution) / halfScale;
-    vec2 gridCoordinates = 0.5 * scene + 0.5;
+    vec2 world = uViewCenter + scene / uViewZoom;
+    vec2 gridCoordinates = 0.5 * world + 0.5;
 
     bool inside =
         all(greaterThanEqual(gridCoordinates, vec2(0.0))) &&
@@ -239,6 +244,7 @@ export function ConwayScenario() {
                         console.log('render');
                     }}
                 />
+                <CameraControls enablePan={true} enableZoom={true} />
                 <Controls onReset={handleReset} />
                 {errorMessage && (
                     <div
