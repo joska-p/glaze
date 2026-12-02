@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import type { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
 import { Clock } from '../core/time/Clock.ts';
@@ -175,7 +176,7 @@ const CONWAY_PIPELINE: PipelineDescription = {
     ],
 };
 
-function Controls() {
+function Controls({ onReset }: { onReset: () => void }) {
     const [paused, setPaused] = useState(false);
     const clock = useClock();
 
@@ -205,6 +206,9 @@ function Controls() {
             <button type="button" onClick={() => clock.step()}>
                 Step
             </button>
+            <button type="button" onClick={onReset}>
+                Reset
+            </button>
         </div>
     );
 }
@@ -212,6 +216,11 @@ function Controls() {
 /** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong (D-17, D-40). */
 export function ConwayScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const runtimeRef = useRef<PipelineRuntime | null>(null);
+
+    function handleReset(): void {
+        runtimeRef.current?.reset();
+    }
 
     return (
         <GlazeProvider
@@ -222,12 +231,15 @@ export function ConwayScenario() {
                 <GlazeCanvas
                     pipeline={CONWAY_PIPELINE}
                     onError={(error) => setErrorMessage(error.message)}
+                    onRuntimeReady={(runtime) => {
+                        runtimeRef.current = runtime;
+                    }}
                     style={{ display: 'block', width: '100%', height: '100%' }}
                     onBeforeFrame={() => {
                         console.log('render');
                     }}
                 />
-                <Controls />
+                <Controls onReset={handleReset} />
                 {errorMessage && (
                     <div
                         role="alert"

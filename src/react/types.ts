@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import type { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
 import type { Pointer } from '../core/pointer/Pointer.ts';
@@ -46,6 +47,8 @@ export interface GlazeCanvasProps {
     readonly onMount?: (canvas: HTMLCanvasElement) => (() => void) | void;
     readonly onBeforeFrame?: (context: GlazeFrameContext) => void;
     readonly onError?: (error: Error) => void;
+    /** Appelé après la création du PipelineRuntime (contexte WebGL disponible). */
+    readonly onRuntimeReady?: (runtime: PipelineRuntime) => void;
     readonly className?: string;
     readonly style?: CSSProperties;
 }

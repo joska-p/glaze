@@ -83,6 +83,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         onMount,
         onBeforeFrame,
         onError,
+        onRuntimeReady,
         className,
         style,
     } = props;
@@ -94,6 +95,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
     const onMountRef = useLatest(onMount);
     const onBeforeFrameRef = useLatest(onBeforeFrame);
     const onErrorRef = useLatest(onError);
+    const onRuntimeReadyRef = useLatest(onRuntimeReady);
 
     useEffect(() => {
         schedulerRef.current?.setMode(mode);
@@ -161,6 +163,8 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         }
 
         schedulerRef.current = scheduler;
+
+        onRuntimeReadyRef.current?.(runtime);
 
         const unsubscribeView = view?.subscribe(() => {
             scheduler?.invalidate();
