@@ -1,7 +1,7 @@
 import { createElement, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { ShadertoyScenario as Experiment } from './scenario/ShadertoyScenario.tsx';
+import { ConwayScenario as Experiment } from './scenario/ConwayScenario.tsx';
 
 import './style.css';
 

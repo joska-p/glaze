@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
 import { Clock } from '../core/time/Clock.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
 import { GlazeProvider } from '../react/GlazeProvider.tsx';
+import { useClock } from '../react/hooks.ts';
 
 const GRID_SIZE = 128;
 
@@ -174,22 +175,53 @@ const CONWAY_PIPELINE: PipelineDescription = {
     ],
 };
 
+function Controls() {
+    const [paused, setPaused] = useState(false);
+    const clock = useClock();
+
+    function handleTogglePause(): void {
+        setPaused(clock.togglePause());
+    }
+
+    function handleReset(): void {
+        clock.reset();
+    }
+
+    return (
+        <div
+            style={{
+                position: 'absolute',
+                top: 12,
+                left: 12,
+                display: 'flex',
+                gap: 8,
+                padding: '6px 10px',
+                borderRadius: 6,
+                background: 'rgba(16, 17, 22, 0.72)',
+                color: '#f3f4f6',
+                fontFamily: 'system-ui, sans-serif',
+                fontSize: 13,
+            }}
+        >
+            <button type="button" onClick={handleTogglePause}>
+                {paused ? 'Reprendre' : 'Pause'}
+            </button>
+            <button type="button" onClick={handleReset}>
+                Réinitialiser
+            </button>
+        </div>
+    );
+}
+
 /** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong (D-17, D-40). */
 export function ConwayScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const clockRef = useRef<Clock | null>(null);
-    if (!clockRef.current) {
-        clockRef.current = new Clock({ tickIntervalSeconds: TICK_INTERVAL_SECONDS });
-    }
-
-    const uniformsRef = useRef<Uniforms | null>(null);
-    if (!uniformsRef.current) {
-        uniformsRef.current = new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] });
-    }
-
     return (
-        <GlazeProvider clock={clockRef.current} uniforms={uniformsRef.current}>
+        <GlazeProvider
+            clock={new Clock({ tickIntervalSeconds: TICK_INTERVAL_SECONDS })}
+            uniforms={new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] })}
+        >
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <GlazeCanvas
                     pipeline={CONWAY_PIPELINE}
@@ -199,6 +231,7 @@ export function ConwayScenario() {
                         console.log('render');
                     }}
                 />
+                <Controls />
                 {errorMessage && (
                     <div
                         role="alert"

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { createShadertoyAdapter } from '../core/shadertoy/adapter.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
@@ -61,14 +61,9 @@ function Controls({ resetAdapter }: ControlsProps) {
 export function ShadertoyScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const adapterRef = useRef<ReturnType<typeof createShadertoyAdapter> | null>(null);
-    if (!adapterRef.current) {
-        adapterRef.current = createShadertoyAdapter({
-            fragmentShader: DEFAULT_FRAGMENT_SHADER,
-        });
-    }
-
-    const adapter = adapterRef.current;
+    const adapter = createShadertoyAdapter({
+        fragmentShader: DEFAULT_FRAGMENT_SHADER,
+    });
 
     function handleBeforeFrame(context: GlazeFrameContext): void {
         console.log('render');
@@ -82,7 +77,7 @@ export function ShadertoyScenario() {
     }
 
     return (
-        <GlazeProvider uniforms={adapter.uniforms} pointer={null}>
+        <GlazeProvider uniforms={adapter.uniforms} pointer={null} view={null}>
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <GlazeCanvas
                     pipeline={adapter.description}

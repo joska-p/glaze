@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { pan, zoom } from '../core/view/interactions.ts';
@@ -59,15 +59,10 @@ const FRACTAL_PIPELINE: PipelineDescription = {
 export function FractalScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const viewRef = useRef<View | null>(null);
-    if (!viewRef.current) {
-        viewRef.current = new View({
-            center: { x: -0.5, y: 0 },
-            zoom: 0.75,
-        });
-    }
-
-    const view = viewRef.current;
+    const view = new View({
+        center: { x: -0.5, y: 0 },
+        zoom: 0.75,
+    });
 
     function handleMount(canvas: HTMLCanvasElement): () => void {
         const stopPan = pan(canvas, view);
