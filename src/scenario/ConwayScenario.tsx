@@ -183,10 +183,6 @@ function Controls() {
         setPaused(clock.togglePause());
     }
 
-    function handleReset(): void {
-        clock.reset();
-    }
-
     return (
         <div
             style={{
@@ -206,8 +202,8 @@ function Controls() {
             <button type="button" onClick={handleTogglePause}>
                 {paused ? 'Reprendre' : 'Pause'}
             </button>
-            <button type="button" onClick={handleReset}>
-                Réinitialiser
+            <button type="button" onClick={() => clock.step()}>
+                Step
             </button>
         </div>
     );

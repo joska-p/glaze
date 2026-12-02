@@ -14,14 +14,6 @@ export interface GlazeFrameContext {
     readonly uniforms: Uniforms;
 }
 
-/** Contrôleurs par défaut, toujours présents (jamais désactivés). */
-export interface GlazeDefaultControllers {
-    readonly view: View;
-    readonly pointer: Pointer;
-    readonly clock: Clock;
-    readonly uniforms: Uniforms;
-}
-
 /**
  * Contrôleurs partagés entre l'interface du consumer et le canvas (D-08). `null` signifie que le
  * contrôleur est désactivé : la view n'alimente plus les uniforms `uView*`, le pointeur ne branche
