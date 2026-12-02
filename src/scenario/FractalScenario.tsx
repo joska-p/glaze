@@ -4,6 +4,7 @@ import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { pan, zoom } from '../core/view/interactions.ts';
 import { View } from '../core/view/View.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
+import { GlazeProvider } from '../react/GlazeProvider.tsx';
 
 const MANDELBROT_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
@@ -78,54 +79,59 @@ export function FractalScenario() {
     }
 
     return (
-        <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
-            <GlazeCanvas
-                pipeline={FRACTAL_PIPELINE}
-                view={view}
-                mode="on-demand"
-                onMount={handleMount}
-                onError={(error) => setErrorMessage(error.message)}
-                style={{ display: 'block', width: '100%', height: '100%' }}
-            />
-            <div
-                style={{
-                    position: 'absolute',
-                    top: 12,
-                    left: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '6px 10px',
-                    borderRadius: 6,
-                    background: 'rgba(16, 17, 22, 0.72)',
-                    color: '#f3f4f6',
-                    fontFamily: 'system-ui, sans-serif',
-                    fontSize: 13,
-                }}
-            >
-                <button type="button" onClick={() => view.reset()}>
-                    Réinitialiser la vue
-                </button>
-                <span style={{ opacity: 0.8 }}>Molette : zoom · Bouton du milieu : déplacer</span>
-            </div>
-            {errorMessage && (
+        // Scène statique : temps figé (D-10) et pointeur désactivé (D-28), seules la view et le
+        // redimensionnement invalident le rendu.
+        <GlazeProvider view={view} pointer={null} clock={null}>
+            <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
+                <GlazeCanvas
+                    pipeline={FRACTAL_PIPELINE}
+                    mode="on-demand"
+                    onMount={handleMount}
+                    onError={(error) => setErrorMessage(error.message)}
+                    style={{ display: 'block', width: '100%', height: '100%' }}
+                />
                 <div
-                    role="alert"
                     style={{
                         position: 'absolute',
-                        bottom: 12,
+                        top: 12,
                         left: 12,
-                        padding: '8px 12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '6px 10px',
                         borderRadius: 6,
-                        background: 'rgba(153, 27, 27, 0.9)',
-                        color: '#fff',
-                        fontFamily: 'monospace',
+                        background: 'rgba(16, 17, 22, 0.72)',
+                        color: '#f3f4f6',
+                        fontFamily: 'system-ui, sans-serif',
                         fontSize: 13,
                     }}
                 >
-                    {errorMessage}
+                    <button type="button" onClick={() => view.reset()}>
+                        Réinitialiser la vue
+                    </button>
+                    <span style={{ opacity: 0.8 }}>
+                        Molette : zoom · Bouton du milieu : déplacer
+                    </span>
                 </div>
-            )}
-        </main>
+                {errorMessage && (
+                    <div
+                        role="alert"
+                        style={{
+                            position: 'absolute',
+                            bottom: 12,
+                            left: 12,
+                            padding: '8px 12px',
+                            borderRadius: 6,
+                            background: 'rgba(153, 27, 27, 0.9)',
+                            color: '#fff',
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                        }}
+                    >
+                        {errorMessage}
+                    </div>
+                )}
+            </main>
+        </GlazeProvider>
     );
 }

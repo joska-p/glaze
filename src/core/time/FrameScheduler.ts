@@ -1,12 +1,16 @@
 import { Clock } from './Clock.ts';
-import type { FrameInfo, FrameMode, FrameSchedulerOptions } from './types.ts';
+import type { ClockStep, FrameInfo, FrameMode, FrameSchedulerOptions } from './types.ts';
+
+/** Temps figé quand la clock est désactivée (`null`) : aucun tick, pas de temps écoulé (D-10). */
+const FROZEN_CLOCK_STEP: ClockStep = { ticksDue: 0, elapsedSeconds: 0, tickCount: 0 };
 
 /**
  * Décide quand produire une frame (en mode continu ou à la demande via render gate). S'appuie sur
- * un planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU.
+ * un planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU. Sans clock
+ * (`null`), seules les invalidations produisent des frames à la demande.
  */
 export class FrameScheduler {
-    readonly clock: Clock;
+    readonly clock: Clock | null;
     private mode: FrameMode;
     private readonly onFrame: (frame: FrameInfo) => void;
     private readonly requestFrame: (callback: FrameRequestCallback) => number;
@@ -19,7 +23,8 @@ export class FrameScheduler {
 
     constructor(options: FrameSchedulerOptions) {
         this.mode = options.mode ?? 'continuous';
-        this.clock = options.clock ?? new Clock();
+        // `undefined` crée la clock par défaut ; `null` la désactive explicitement (temps figé).
+        this.clock = options.clock === undefined ? new Clock() : options.clock;
         this.onFrame = options.onFrame;
         this.requestFrame =
             options.requestFrame ?? ((callback) => globalThis.requestAnimationFrame(callback));
@@ -75,7 +80,7 @@ export class FrameScheduler {
     private readonly handleAnimationFrame = (timestampMilliseconds: number): void => {
         this.animationFrameHandle = null;
 
-        const clockStep = this.clock.advance(timestampMilliseconds);
+        const clockStep = this.clock?.advance(timestampMilliseconds) ?? FROZEN_CLOCK_STEP;
         const shouldRender = this.mode === 'continuous' || this.dirty || clockStep.ticksDue > 0;
 
         if (shouldRender) {

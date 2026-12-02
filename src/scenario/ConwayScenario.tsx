@@ -2,10 +2,9 @@ import { useRef, useState } from 'react';
 
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import { Uniforms } from '../core/pipeline/Uniforms.ts';
-import { Pointer } from '../core/pointer/Pointer.ts';
 import { Clock } from '../core/time/Clock.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
-import type { GlazeFrameContext } from '../react/types.ts';
+import { GlazeProvider } from '../react/GlazeProvider.tsx';
 
 const GRID_SIZE = 128;
 
@@ -189,48 +188,33 @@ export function ConwayScenario() {
         uniformsRef.current = new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] });
     }
 
-    const pointerRef = useRef<Pointer | null>(null);
-    if (!pointerRef.current) {
-        pointerRef.current = new Pointer();
-    }
-
-    const clock = clockRef.current;
-    const uniforms = uniformsRef.current;
-    const pointer = pointerRef.current;
-
-    function handleBeforeFrame(context: GlazeFrameContext): void {
-        uniforms.set('uResolution', [context.width, context.height], { notify: false });
-    }
-
     return (
-        <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
-            <GlazeCanvas
-                pipeline={CONWAY_PIPELINE}
-                uniforms={uniforms}
-                clock={clock}
-                pointer={pointer}
-                onBeforeFrame={handleBeforeFrame}
-                onError={(error) => setErrorMessage(error.message)}
-                style={{ display: 'block', width: '100%', height: '100%' }}
-            />
-            {errorMessage && (
-                <div
-                    role="alert"
-                    style={{
-                        position: 'absolute',
-                        bottom: 12,
-                        left: 12,
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        background: 'rgba(153, 27, 27, 0.9)',
-                        color: '#fff',
-                        fontFamily: 'monospace',
-                        fontSize: 13,
-                    }}
-                >
-                    {errorMessage}
-                </div>
-            )}
-        </main>
+        <GlazeProvider clock={clockRef.current} uniforms={uniformsRef.current}>
+            <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
+                <GlazeCanvas
+                    pipeline={CONWAY_PIPELINE}
+                    onError={(error) => setErrorMessage(error.message)}
+                    style={{ display: 'block', width: '100%', height: '100%' }}
+                />
+                {errorMessage && (
+                    <div
+                        role="alert"
+                        style={{
+                            position: 'absolute',
+                            bottom: 12,
+                            left: 12,
+                            padding: '8px 12px',
+                            borderRadius: 6,
+                            background: 'rgba(153, 27, 27, 0.9)',
+                            color: '#fff',
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                        }}
+                    >
+                        {errorMessage}
+                    </div>
+                )}
+            </main>
+        </GlazeProvider>
     );
 }

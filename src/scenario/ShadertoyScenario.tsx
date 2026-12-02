@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { createShadertoyAdapter } from '../core/shadertoy/adapter.ts';
 import { Clock } from '../core/time/Clock.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
+import { GlazeProvider } from '../react/GlazeProvider.tsx';
 import type { GlazeFrameContext } from '../react/types.ts';
 
 const DEFAULT_FRAGMENT_SHADER = `
@@ -53,55 +54,55 @@ export function ShadertoyScenario() {
     }
 
     return (
-        <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
-            <GlazeCanvas
-                pipeline={adapter.description}
-                uniforms={adapter.uniforms}
-                clock={clock}
-                onBeforeFrame={handleBeforeFrame}
-                onError={(error) => setErrorMessage(error.message)}
-                style={{ display: 'block', width: '100%', height: '100%' }}
-            />
-            <div
-                style={{
-                    position: 'absolute',
-                    top: 12,
-                    left: 12,
-                    display: 'flex',
-                    gap: 8,
-                    padding: '6px 10px',
-                    borderRadius: 6,
-                    background: 'rgba(16, 17, 22, 0.72)',
-                    color: '#f3f4f6',
-                    fontFamily: 'system-ui, sans-serif',
-                    fontSize: 13,
-                }}
-            >
-                <button type="button" onClick={handleTogglePause}>
-                    {paused ? 'Reprendre' : 'Pause'}
-                </button>
-                <button type="button" onClick={handleReset}>
-                    Réinitialiser
-                </button>
-            </div>
-            {errorMessage && (
+        <GlazeProvider clock={clock} uniforms={adapter.uniforms} pointer={null}>
+            <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
+                <GlazeCanvas
+                    pipeline={adapter.description}
+                    onBeforeFrame={handleBeforeFrame}
+                    onError={(error) => setErrorMessage(error.message)}
+                    style={{ display: 'block', width: '100%', height: '100%' }}
+                />
                 <div
-                    role="alert"
                     style={{
                         position: 'absolute',
-                        bottom: 12,
+                        top: 12,
                         left: 12,
-                        padding: '8px 12px',
+                        display: 'flex',
+                        gap: 8,
+                        padding: '6px 10px',
                         borderRadius: 6,
-                        background: 'rgba(153, 27, 27, 0.9)',
-                        color: '#fff',
-                        fontFamily: 'monospace',
+                        background: 'rgba(16, 17, 22, 0.72)',
+                        color: '#f3f4f6',
+                        fontFamily: 'system-ui, sans-serif',
                         fontSize: 13,
                     }}
                 >
-                    {errorMessage}
+                    <button type="button" onClick={handleTogglePause}>
+                        {paused ? 'Reprendre' : 'Pause'}
+                    </button>
+                    <button type="button" onClick={handleReset}>
+                        Réinitialiser
+                    </button>
                 </div>
-            )}
-        </main>
+                {errorMessage && (
+                    <div
+                        role="alert"
+                        style={{
+                            position: 'absolute',
+                            bottom: 12,
+                            left: 12,
+                            padding: '8px 12px',
+                            borderRadius: 6,
+                            background: 'rgba(153, 27, 27, 0.9)',
+                            color: '#fff',
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                        }}
+                    >
+                        {errorMessage}
+                    </div>
+                )}
+            </main>
+        </GlazeProvider>
     );
 }

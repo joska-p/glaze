@@ -5,7 +5,10 @@ import type { Pointer } from '../core/pointer/Pointer.ts';
 import { FrameScheduler } from '../core/time/FrameScheduler.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
+import { applyFrameUniforms } from './frameUniforms.ts';
 import type { GlazeCanvasProps } from './types.ts';
+import { useCanvasControllers } from './useControllers.ts';
+import { useLatest } from './useLatest.ts';
 
 function toError(value: unknown): Error {
     return value instanceof Error ? value : new Error(String(value));
@@ -69,33 +72,28 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
 }
 
 /**
- * Façade React fine au-dessus de PipelineRuntime et FrameScheduler (D-02, D-36). Toute valeur qui
- * change à chaque frame reste hors de l'état React.
+ * Façade React fine au-dessus de PipelineRuntime et FrameScheduler (D-02, D-36). Les contrôleurs
+ * viennent des props, du <GlazeProvider> ou de défauts locaux ; toute valeur qui change à chaque
+ * frame reste hors de l'état React.
  */
-export function GlazeCanvas({
-    pipeline,
-    uniforms,
-    clock,
-    view,
-    pointer,
-    mode = 'continuous',
-    onMount,
-    onBeforeFrame,
-    onError,
-    className,
-    style,
-}: GlazeCanvasProps) {
+export function GlazeCanvas(props: GlazeCanvasProps) {
+    const {
+        pipeline,
+        mode = 'continuous',
+        onMount,
+        onBeforeFrame,
+        onError,
+        className,
+        style,
+    } = props;
+    const { clock, uniforms, view, pointer } = useCanvasControllers();
+
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const schedulerRef = useRef<FrameScheduler | null>(null);
-    const modeRef = useRef(mode);
-    const onMountRef = useRef(onMount);
-    const onBeforeFrameRef = useRef(onBeforeFrame);
-    const onErrorRef = useRef(onError);
-
-    modeRef.current = mode;
-    onMountRef.current = onMount;
-    onBeforeFrameRef.current = onBeforeFrame;
-    onErrorRef.current = onError;
+    const modeRef = useLatest(mode);
+    const onMountRef = useLatest(onMount);
+    const onBeforeFrameRef = useLatest(onBeforeFrame);
+    const onErrorRef = useLatest(onError);
 
     useEffect(() => {
         schedulerRef.current?.setMode(mode);
@@ -134,34 +132,18 @@ export function GlazeCanvas({
                     if (!runtime) {
                         return;
                     }
-                    if (view) {
-                        runtime.uniforms.setMany(
-                            {
-                                uViewCenter: [view.center.x, view.center.y],
-                                uViewZoom: view.zoom,
-                                uResolution: [canvas.width, canvas.height],
-                            },
-                            { notify: false },
-                        );
-                    }
-                    if (pointer) {
-                        runtime.uniforms.setMany(
-                            {
-                                uPointerPosition: [pointer.position.x, pointer.position.y],
-                                uPointerPreviousPosition: [
-                                    pointer.previousPosition.x,
-                                    pointer.previousPosition.y,
-                                ],
-                                uPointerPressed: pointer.pressed ? 1 : 0,
-                            },
-                            { notify: false },
-                        );
-                    }
+                    applyFrameUniforms({
+                        uniforms,
+                        width: canvas.width,
+                        height: canvas.height,
+                        view,
+                        pointer,
+                    });
                     onBeforeFrameRef.current?.({
                         frame,
                         width: canvas.width,
                         height: canvas.height,
-                        uniforms: runtime.uniforms,
+                        uniforms,
                     });
                     runtime.render(frame.ticksDue);
                     pointer?.endFrame();
