@@ -19,10 +19,9 @@ const DEFAULT_ZOOM_FACTOR = 1.1;
  * </GlazeProvider>
  * ```
  *
- * Il récupère le canvas depuis le registre du contexte (option B) et s'abonne à l' `InputManager`
- * unifié. Le pan utilise le bouton du milieu par défaut ; le zoom utilise la molette centrée sur le
- * curseur. Aucun conflit avec le clic gauche (pointeur) car ce sont des entrées distinctes (D-23,
- * D-25).
+ * Il récupère le canvas depuis le registre du contexte et s'abonne à l' `InputManager` unifié. Le
+ * pan utilise le bouton du milieu par défaut ; le zoom utilise la molette centrée sur le curseur.
+ * Aucun conflit avec le clic gauche (pointeur) car ce sont des entrées distinctes.
  *
  * @todo Geste tactile (pinch-to-zoom, drag multi-doigt) : pas encore implémenté. L'InputManager est
  *   déjà conçu pour accueillir des abonnés `touchstart`/`touchmove`/`touchend` sans ajouter
@@ -35,7 +34,7 @@ export interface CameraControlsProps {
     readonly enablePan?: boolean;
     /** Active le zoom à la molette. */
     readonly enableZoom?: boolean;
-    /** Bouton souris utilisé pour le pan (1 = bouton du milieu par défaut, D-25). */
+    /** Bouton souris utilisé pour le pan (1 = bouton du milieu par défaut). */
     readonly panButton?: number;
     /** Facteur multiplicatif appliqué à chaque cran de molette (> 1). */
     readonly zoomFactor?: number;

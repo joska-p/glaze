@@ -17,9 +17,9 @@ export interface GlazeFrameContext {
 }
 
 /**
- * Contrôleurs partagés entre l'interface du consumer et le canvas (D-08). `null` signifie que le
+ * Contrôleurs partagés entre l'interface du consumer et le canvas. `null` signifie que le
  * contrôleur est désactivé : la view n'alimente plus les uniforms `uView*`, le pointeur ne branche
- * plus d'événements (D-28), la clock fige le temps (D-10). Les uniforms ont toujours un objet.
+ * plus d'événements, la clock fige le temps. Les uniforms ont toujours un objet.
  */
 export interface GlazeControllers {
     readonly view: View | null;
@@ -35,8 +35,8 @@ export interface GlazeControllers {
 /**
  * Seul point de configuration des contrôleurs : `undefined` retombe sur le défaut, une instance
  * s'impose, `null` désactive — pour le canvas comme pour les hooks. La désactivation du pointeur
- * évite d'invalider le rendu quand l'expérience ne l'utilise pas (D-28) ; celle de la clock fige le
- * temps (D-10).
+ * évite d'invalider le rendu quand l'expérience ne l'utilise pas ; celle de la clock fige le
+ * temps.
  */
 export interface GlazeProviderProps {
     readonly view?: View | null;

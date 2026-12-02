@@ -36,9 +36,8 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
 }
 
 /**
- * Façade React fine au-dessus de PipelineRuntime et FrameScheduler (D-02, D-36). Les contrôleurs
- * viennent des props, du <GlazeProvider> ou de défauts locaux ; toute valeur qui change à chaque
- * frame reste hors de l'état React.
+ * Façade React fine au-dessus de PipelineRuntime et FrameScheduler. Les contrôleurs viennent du
+ * <GlazeProvider> ; toute valeur qui change à chaque frame reste hors de l'état React.
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
     const {

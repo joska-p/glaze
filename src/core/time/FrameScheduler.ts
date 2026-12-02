@@ -1,7 +1,7 @@
 import { Clock } from './Clock.ts';
 import type { ClockStep, FrameInfo, FrameMode, FrameSchedulerOptions } from './types.ts';
 
-/** Temps figé quand la clock est désactivée (`null`) : aucun tick, pas de temps écoulé (D-10). */
+/** Temps figé quand la clock est désactivée (`null`) : aucun tick, pas de temps écoulé. */
 const FROZEN_CLOCK_STEP: ClockStep = { ticksDue: 0, elapsedSeconds: 0, tickCount: 0 };
 
 /**

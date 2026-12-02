@@ -55,7 +55,7 @@ const FRACTAL_PIPELINE: PipelineDescription = {
     ],
 };
 
-/** Scénario Fractale (Mandelbrot) validant View, pan/zoom et le rendu à la demande (D-10, D-26). */
+/** Scénario Fractale (Mandelbrot) validant View, pan/zoom et le rendu à la demande. */
 export function FractalScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -74,8 +74,8 @@ export function FractalScenario() {
     }
 
     return (
-        // Scène statique : temps figé (D-10) et pointeur désactivé (D-28), seules la view et le
-        // redimensionnement invalident le rendu.
+        // Scène statique : temps figé et pointeur désactivé, seules la view et le redimensionnement
+        // invalident le rendu.
         <GlazeProvider view={view} pointer={null} clock={null}>
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <GlazeCanvas

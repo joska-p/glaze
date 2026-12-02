@@ -10,9 +10,8 @@ import type { GlazeControllers, GlazeProviderProps } from './types.ts';
 
 /**
  * Crée les contrôleurs partagés, retient ceux fournis en surcharge et respecte ceux désactivés
- * (`null`), puis les expose à l'interface du consumer comme au canvas (D-08). Seuls des objets
- * stables transitent par le contexte : aucune valeur qui change à chaque frame ne passe par l'état
- * React.
+ * (`null`), puis les expose à l'interface du consumer comme au canvas. Seuls des objets stables
+ * transitent par le contexte : aucune valeur qui change à chaque frame ne passe par l'état React.
  */
 export function GlazeProvider({ children, ...overrides }: GlazeProviderProps) {
     const canvasRef = { current: null as HTMLCanvasElement | null };

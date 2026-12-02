@@ -8,9 +8,9 @@ function copyPoint(point: Point2D): Point2D {
 }
 
 /**
- * Contrôleur de pointeur créé hors du canvas et partagé avec la façade React (D-08, D-42). Stocke
- * la position courante et celle de la frame précédente en repère D-27, ainsi que l'état du bouton
- * gauche. Ignore tout de WebGL et de React.
+ * Contrôleur de pointeur créé hors du canvas et partagé avec la façade React. Stocke la position
+ * courante et celle de la frame précédente dans le repère scène, ainsi que l'état du bouton gauche.
+ * Ignore tout de WebGL et de React.
  */
 export class Pointer {
     private currentPosition: Point2D = INITIAL_POSITION;
@@ -40,7 +40,7 @@ export class Pointer {
 
     press(position: Point2D): void {
         // La position précédente s'aligne sur le point d'enfoncement : le trait ne part pas d'un
-        // point antérieur au clic (D-42).
+        // point antérieur au clic.
         this.currentPosition = copyPoint(position);
         this.currentPreviousPosition = copyPoint(position);
         this.currentPressed = true;
@@ -57,7 +57,7 @@ export class Pointer {
 
     /**
      * Clôt la frame : la position courante devient la position précédente de la frame suivante. Un
-     * pinceau peut ainsi tracer le segment parcouru entre deux frames (D-42).
+     * pinceau peut ainsi tracer le segment parcouru entre deux frames.
      */
     endFrame(): void {
         this.currentPreviousPosition = this.currentPosition;

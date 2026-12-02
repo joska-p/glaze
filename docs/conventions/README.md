@@ -20,7 +20,7 @@ The goal is to make good judgment easier.
 
 Section numbers (`§2.3`, `§4`, …) are stable across files: cite them when referring to a rule.
 
-Project vocabulary lives in `codex/docs/GLOSSARY.md`, not in this folder. When a concept is clarified or renamed, use the `domain-modeling` skill and update that file in the same change (§2.1.8, §2.1.9). Its entry format is defined in `.agents/skills/domain-modeling/GLOSSARY-FORMAT.md`.
+Project vocabulary lives in `docs/GLOSSARY.md`, not in this folder. When a concept is clarified or renamed, use the `domain-modeling` skill and update that file in the same change (§2.1.8, §2.1.9). Its entry format is defined in `.agents/skills/domain-modeling/GLOSSARY-FORMAT.md`.
 
 ---
 

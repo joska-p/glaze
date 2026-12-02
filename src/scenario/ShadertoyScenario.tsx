@@ -57,7 +57,7 @@ function Controls({ resetAdapter }: ControlsProps) {
     );
 }
 
-/** Premier scénario Shadertoy minimal validant la façade <GlazeCanvas> (D-34, D-36). */
+/** Premier scénario Shadertoy minimal validant la façade <GlazeCanvas>. */
 export function ShadertoyScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 

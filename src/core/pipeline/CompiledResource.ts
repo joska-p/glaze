@@ -97,8 +97,7 @@ function createTexturePair(
 
 /**
  * Deux textures RGBA8 d'une ressource avec leurs framebuffers. Le ping-pong est interne : les
- * passes lisent toujours l'avant et écrivent dans l'arrière lorsqu'elles relisent la ressource
- * (D-15, D-40).
+ * passes lisent toujours l'avant et écrivent dans l'arrière lorsqu'elles relisent la ressource.
  */
 export class CompiledResource {
     readonly width: number;

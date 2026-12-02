@@ -1,5 +1,5 @@
 /**
- * Gestionnaire unifié des entrées sur un canvas (D-23, D-24, D-25).
+ * Gestionnaire unifié des entrées sur un canvas.
  *
  * Au lieu que chaque comportement (pan, zoom, pointeur, geste tactile…) ajoute ses propres
  * écouteurs DOM sur le canvas, un seul `InputManager` attache les écouteurs et dispatch vers des
@@ -8,7 +8,7 @@
  *
  * Les conflits d'entrée sont évités par construction : chaque comportement écoute une entrée
  * distincte (bouton, molette, nombre de doigts…). Glaze n'arbitre jamais entre deux abonnés sur la
- * même entrée ; c'est la responsabilité du consumer (D-19, D-23).
+ * même entrée ; c'est la responsabilité du consumer.
  */
 export type WheelHandler = (event: WheelEvent) => void;
 export type PointerHandler = (event: PointerEvent) => void;

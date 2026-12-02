@@ -218,7 +218,7 @@ function Controls({ onReset }: { onReset: () => void }) {
     );
 }
 
-/** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong (D-17, D-40). */
+/** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong. */
 export function ConwayScenario() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const runtimeRef = useRef<PipelineRuntime | null>(null);

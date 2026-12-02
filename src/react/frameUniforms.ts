@@ -14,7 +14,7 @@ export interface FrameUniforms {
 /**
  * Injecte les uniforms de frame sans notifier : ces valeurs changent à chaque frame et ne doivent
  * pas redéclencher d'invalidation. `uResolution` suit le drawing buffer ; les uniforms de vue et de
- * pointeur ne sont injectés que si le contrôleur est actif sur le canvas (D-21, D-28, D-42).
+ * pointeur ne sont injectés que si le contrôleur est actif sur le canvas.
  */
 export function applyFrameUniforms({
     uniforms,

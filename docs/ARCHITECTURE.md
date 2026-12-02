@@ -1,0 +1,126 @@
+# Architecture
+
+> Current snapshot, not a contract. Nothing is frozen: there are no external consumers yet. The code
+> is the source of truth; update this file when the shape changes.
+
+## Package layout
+
+One package, with these folder boundaries:
+
+- `src/core/` — no React.
+- `src/react/` — thin React facade over the core.
+- `src/scenario/` — reference experiments that exercise the library.
+
+## Core
+
+### `core/time`
+
+- `Clock` turns real time into ticks due. It supports pause, speed, manual step, tick interval and
+  reset. A safety cap (`MAX_TICKS_PER_FRAME = 8`) limits how many ticks one frame may run.
+- `FrameScheduler` decides when to render. In `continuous` mode it renders on every animation frame.
+  In `on-demand` mode it renders when `invalidate()` was called or when ticks are due. A `null`
+  clock freezes time and disables ticks.
+- `FrameInfo` carries the timestamp, delta, elapsed time, ticks due and frame index to `onFrame`.
+
+### `core/pipeline`
+
+- `PipelineDescription` is pure data: `resources` (`id`, `width`, `height`, `wrap`) and `passes`
+  (`id`, `cadence`, `fragmentShader`, optional `reads`, `target`).
+- `PipelineRuntime` validates the description, compiles shaders and resources, owns WebGL programs,
+  textures, framebuffers and the vertex array, and executes passes.
+- Passes run in declared order. `init` passes run once at startup and after `reset()`, before
+  everything else. A `frame` pass runs once per rendered frame. A `tick` pass runs `ticksDue` times
+  at its position in the declared order.
+- A pass that reads the resource it targets uses the hidden ping-pong: it reads the front texture
+  and writes the back texture, then the two are swapped.
+- `Uniforms` is an observable uniform store; changes trigger `onInvalidate`.
+- Current constraints: RGBA8 textures, NEAREST filtering, `repeat`/`clamp` wrap, screen or resource
+  target. These are implementation choices, not contracts.
+
+### `core/view`
+
+- `View` is a 2D transform (`center` + `zoom`) with `panBy`, `zoomAt`, `reset` and `subscribe`.
+- Coordinate convention: origin at the canvas centre, `y` up, `[-1, 1]` on the smaller side; the
+  other axis follows the aspect ratio.
+- `pan` and `zoom` are optional DOM helpers that attach their own listeners to a canvas and return a
+  cleanup function.
+- `coordinates` converts client/screen points to scene points.
+
+### `core/pointer`
+
+- `Pointer` stores the current and previous position in scene coordinates, the left-button
+  `pressed` state, and subscriptions.
+- `endFrame()` makes the current position become the previous position for the next frame, so a
+  brush can draw the segment between two frames.
+- It does not recognise gestures. Interpretation belongs to the experiment.
+
+### `core/input`
+
+- `InputManager` attaches one set of DOM listeners per canvas (`wheel`, `pointerdown`,
+  `pointermove`, `pointerup`, `pointercancel`, `pointerleave`) and dispatches to named subscribers.
+- It is used by the canvas for the pointer and by `CameraControls` for pan/zoom.
+
+### `core/shadertoy`
+
+- `createShadertoyAdapter` wraps a `mainImage` shader into a `PipelineDescription` and `Uniforms`.
+- `updateFrame` writes `iResolution`, `iTime`, `iTimeDelta`, `iFrameRate`, `iFrame` and `iDate`.
+- Current scope is a single image pass. `iMouse`, `iChannel0..3`, Shadertoy buffers A–D, `Common`,
+  cubemaps, sound and video are not implemented yet.
+
+## React facade
+
+- `GlazeProvider` creates default `View`, `Pointer`, `Clock` and `Uniforms`, accepts overrides,
+  accepts `null` to disable a controller, and exposes them through `GlazeContext`.
+- `GlazeCanvas` reads the context, creates the WebGL2 context, `InputManager`, `PipelineRuntime` and
+  `FrameScheduler`, wires pointer events, injects frame uniforms, observes resizes and cleans up.
+- `CameraControls` reads the canvas and input manager from the context registries and wires pan and
+  zoom.
+- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`.
+
+### Current weak points
+
+- **Provider / canvas split.** The provider creates controllers; the canvas wires them, owns the
+  runtime and scheduler, and injects frame uniforms. The split is not clean yet.
+- **Registries mixed into the controller context.** `GlazeControllers` also carries `canvasRef` and
+  `inputManagerRef`. These exist so `CameraControls` can find the canvas; they are not controllers.
+- **Ordering dependency.** `CameraControls` reads the registries in an effect. It works because of
+  mount/effect order, not because of a declarative dependency.
+- **Provider is currently required.** `useGlaze` throws without a provider, although the previous
+  docs described local fallbacks. This is an implementation gap, not a settled design.
+- **Two camera-control styles coexist.** `FractalScenario` uses `pan`/`zoom` through `onMount`;
+  `ConwayScenario` uses `CameraControls`.
+- **Escape hatches.** `GlazeCanvas` exposes `onMount`, `onBeforeFrame` and `onRuntimeReady`. Their
+  long-term role is unclear.
+- **Frame uniform policy in React.** `uResolution`, `uView*` and `uPointer*` are injected by the
+  facade. It is not obvious that this belongs in React rather than in the core runtime.
+
+## Scenarios
+
+- `ConwayScenario` — R-pentomino cellular automaton. Init, tick and frame passes, a brush pass, a
+  tick interval of 8 per second, pause/step/reset controls.
+- `FractalScenario` — Mandelbrot viewer. On-demand rendering, clock and pointer disabled, pan/zoom
+  through `onMount`.
+- `ShadertoyScenario` — default `mainImage` shader through the adapter, with clock pause and reset.
+
+## Frame flow
+
+1. `PipelineRuntime` compiles the description.
+2. `FrameScheduler.start()` schedules an animation frame.
+3. On each tick of the animation frame, the clock returns the ticks due. The scheduler renders if
+   the mode is continuous, if it was invalidated, or if ticks are due.
+4. `GlazeCanvas` writes frame uniforms, calls `runtime.render(ticksDue)`, then `pointer.endFrame()`.
+5. The runtime runs `init` passes if needed, then the declared passes in order; a `tick` pass
+   repeats `ticksDue` times. A feedback pass swaps its ping-pong textures.
+
+## Open questions
+
+- What should the React surface be: provider + canvas + hooks, a single component, or primitives?
+- Who creates controllers, and who owns their lifecycle? How do we keep identities stable without
+  forcing a provider?
+- Who owns the WebGL context, runtime and scheduler lifecycle?
+- Should `CameraControls` receive the canvas explicitly instead of reading a registry?
+- Should frame uniform injection live in the core runtime?
+- Do we need `onMount`, `onBeforeFrame` and `onRuntimeReady`?
+- Is multi-canvas a goal, or explicitly out of scope?
+- When do we add `iMouse`, Shadertoy channels/buffers/`Common`, cubemaps, sound or video?
+- Does object manipulation or hit-testing belong in the core, or in an experiment?

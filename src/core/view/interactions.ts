@@ -6,8 +6,8 @@ const DEFAULT_PAN_BUTTON = 1;
 const DEFAULT_ZOOM_FACTOR = 1.1;
 
 /**
- * Branche le pan sur un canvas via un glisser-déposer (bouton du milieu par défaut, D-24, D-25).
- * Retourne une fonction de nettoyage à appeler au démontage.
+ * Branche le pan sur un canvas via un glisser-déposer (bouton du milieu par défaut). Retourne une
+ * fonction de nettoyage à appeler au démontage.
  */
 export function pan(canvas: HTMLCanvasElement, view: View, options: PanOptions = {}): () => void {
     const targetButton = options.button ?? DEFAULT_PAN_BUTTON;
@@ -69,8 +69,8 @@ export function pan(canvas: HTMLCanvasElement, view: View, options: PanOptions =
 }
 
 /**
- * Branche le zoom à la molette sur un canvas, centré sur le curseur (D-24, D-25, D-26). Retourne
- * une fonction de nettoyage à appeler au démontage.
+ * Branche le zoom à la molette sur un canvas, centré sur le curseur. Retourne une fonction de
+ * nettoyage à appeler au démontage.
  */
 export function zoom(canvas: HTMLCanvasElement, view: View, options: ZoomOptions = {}): () => void {
     const zoomFactor = options.zoomFactor ?? DEFAULT_ZOOM_FACTOR;

@@ -40,7 +40,7 @@ function computeDateVector(now: Date): readonly [number, number, number, number]
 
 /**
  * Adapte un shader Shadertoy minimal (mainImage + uniforms temporels et résolution) vers une
- * PipelineDescription glaze (D-04, D-34).
+ * description de pipeline glaze.
  */
 export function createShadertoyAdapter(options: ShadertoyAdapterOptions): ShadertoyAdapter {
     const uniforms = options.uniforms ?? new Uniforms();

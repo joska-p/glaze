@@ -5,7 +5,7 @@ const DEFAULT_ZOOM = 1;
 
 /**
  * Contrôleur de vue 2D (center + zoom) créé hors du canvas et partagé entre l'interface et le
- * runtime (D-08, D-26). Ignore tout de WebGL et de React.
+ * runtime. Ignore tout de WebGL et de React.
  */
 export class View {
     private readonly initialCenter: Point2D;
@@ -35,7 +35,7 @@ export class View {
         return this.currentZoom;
     }
 
-    /** Déplace le centre proportionnellement à 1 / zoom à partir d'un delta normalisé (D-26). */
+    /** Déplace le centre proportionnellement à 1 / zoom à partir d'un delta normalisé. */
     panBy(deltaNormalizedX: number, deltaNormalizedY: number): void {
         if (deltaNormalizedX === 0 && deltaNormalizedY === 0) {
             return;
@@ -47,7 +47,7 @@ export class View {
         this.notifyListeners();
     }
 
-    /** Applique un zoom multiplicatif centré sur un point exprimé dans le repère D-27 (D-26). */
+    /** Applique un zoom multiplicatif centré sur un point exprimé dans le repère scène. */
     zoomAt(factor: number, cursorScenePoint: Point2D): void {
         if (factor <= 0 || !Number.isFinite(factor) || factor === 1) {
             return;

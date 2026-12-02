@@ -16,7 +16,7 @@ export interface ViewOptions {
 export type ViewChangeListener = () => void;
 
 export interface PanOptions {
-    /** Bouton souris utilisé pour le pan (1 = bouton du milieu par défaut, D-25). */
+    /** Bouton souris utilisé pour le pan (1 = bouton du milieu par défaut). */
     readonly button?: number;
 }
 
