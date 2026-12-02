@@ -6,8 +6,8 @@ import { FrameScheduler } from '../core/time/FrameScheduler.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
 import { applyFrameUniforms } from './frameUniforms.ts';
+import { useGlaze } from './hooks.ts';
 import type { GlazeCanvasProps } from './types.ts';
-import { useCanvasControllers } from './useControllers.ts';
 import { useLatest } from './useLatest.ts';
 
 function toError(value: unknown): Error {
@@ -86,7 +86,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         className,
         style,
     } = props;
-    const { clock, uniforms, view, pointer } = useCanvasControllers();
+    const { clock, uniforms, view, pointer } = useGlaze();
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const schedulerRef = useRef<FrameScheduler | null>(null);

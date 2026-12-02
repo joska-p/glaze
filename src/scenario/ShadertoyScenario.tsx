@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 
 import { createShadertoyAdapter } from '../core/shadertoy/adapter.ts';
-import { Clock } from '../core/time/Clock.ts';
 import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
 import { GlazeProvider } from '../react/GlazeProvider.tsx';
+import { useClock } from '../react/hooks.ts';
 import type { GlazeFrameContext } from '../react/types.ts';
 
 const DEFAULT_FRAGMENT_SHADER = `
@@ -14,15 +14,52 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 }
 `;
 
+interface ControlsProps {
+    resetAdapter: () => void;
+}
+
+function Controls({ resetAdapter }: ControlsProps) {
+    const [paused, setPaused] = useState(false);
+    const clock = useClock();
+
+    function handleTogglePause(): void {
+        setPaused(clock.togglePause());
+    }
+
+    function handleReset(): void {
+        clock.reset();
+        resetAdapter();
+    }
+
+    return (
+        <div
+            style={{
+                position: 'absolute',
+                top: 12,
+                left: 12,
+                display: 'flex',
+                gap: 8,
+                padding: '6px 10px',
+                borderRadius: 6,
+                background: 'rgba(16, 17, 22, 0.72)',
+                color: '#f3f4f6',
+                fontFamily: 'system-ui, sans-serif',
+                fontSize: 13,
+            }}
+        >
+            <button type="button" onClick={handleTogglePause}>
+                {paused ? 'Reprendre' : 'Pause'}
+            </button>
+            <button type="button" onClick={handleReset}>
+                Réinitialiser
+            </button>
+        </div>
+    );
+}
+
 /** Premier scénario Shadertoy minimal validant la façade <GlazeCanvas> (D-34, D-36). */
 export function ShadertoyScenario() {
-    const [paused, setPaused] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-    const clockRef = useRef<Clock | null>(null);
-    if (!clockRef.current) {
-        clockRef.current = new Clock();
-    }
 
     const adapterRef = useRef<ReturnType<typeof createShadertoyAdapter> | null>(null);
     if (!adapterRef.current) {
@@ -31,10 +68,10 @@ export function ShadertoyScenario() {
         });
     }
 
-    const clock = clockRef.current;
     const adapter = adapterRef.current;
 
     function handleBeforeFrame(context: GlazeFrameContext): void {
+        console.log('render');
         adapter.updateFrame({
             width: context.width,
             height: context.height,
@@ -44,17 +81,8 @@ export function ShadertoyScenario() {
         });
     }
 
-    function handleTogglePause(): void {
-        setPaused(clock.togglePause());
-    }
-
-    function handleReset(): void {
-        clock.reset();
-        adapter.reset();
-    }
-
     return (
-        <GlazeProvider clock={clock} uniforms={adapter.uniforms} pointer={null}>
+        <GlazeProvider uniforms={adapter.uniforms} pointer={null}>
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <GlazeCanvas
                     pipeline={adapter.description}
@@ -62,28 +90,7 @@ export function ShadertoyScenario() {
                     onError={(error) => setErrorMessage(error.message)}
                     style={{ display: 'block', width: '100%', height: '100%' }}
                 />
-                <div
-                    style={{
-                        position: 'absolute',
-                        top: 12,
-                        left: 12,
-                        display: 'flex',
-                        gap: 8,
-                        padding: '6px 10px',
-                        borderRadius: 6,
-                        background: 'rgba(16, 17, 22, 0.72)',
-                        color: '#f3f4f6',
-                        fontFamily: 'system-ui, sans-serif',
-                        fontSize: 13,
-                    }}
-                >
-                    <button type="button" onClick={handleTogglePause}>
-                        {paused ? 'Reprendre' : 'Pause'}
-                    </button>
-                    <button type="button" onClick={handleReset}>
-                        Réinitialiser
-                    </button>
-                </div>
+                <Controls resetAdapter={adapter.reset} />
                 {errorMessage && (
                     <div
                         role="alert"

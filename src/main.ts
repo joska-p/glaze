@@ -1,7 +1,7 @@
 import { createElement, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { FractalScenario as Experiment } from './scenario/FractalScenario.tsx';
+import { ShadertoyScenario as Experiment } from './scenario/ShadertoyScenario.tsx';
 
 import './style.css';
 

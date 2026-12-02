@@ -89,6 +89,9 @@ export function FractalScenario() {
                     onMount={handleMount}
                     onError={(error) => setErrorMessage(error.message)}
                     style={{ display: 'block', width: '100%', height: '100%' }}
+                    onBeforeFrame={() => {
+                        console.log('render');
+                    }}
                 />
                 <div
                     style={{

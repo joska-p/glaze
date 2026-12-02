@@ -195,6 +195,9 @@ export function ConwayScenario() {
                     pipeline={CONWAY_PIPELINE}
                     onError={(error) => setErrorMessage(error.message)}
                     style={{ display: 'block', width: '100%', height: '100%' }}
+                    onBeforeFrame={() => {
+                        console.log('render');
+                    }}
                 />
                 {errorMessage && (
                     <div

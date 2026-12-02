@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 
+import { Uniforms } from '../core/pipeline/Uniforms.ts';
+import { Pointer } from '../core/pointer/Pointer.ts';
+import { Clock } from '../core/time/Clock.ts';
+import { View } from '../core/view/View.ts';
 import { GlazeContext } from './GlazeContext.ts';
 import type { GlazeControllers, GlazeProviderProps } from './types.ts';
-import { resolveController, useDefaultControllers } from './useControllers.ts';
 
 /**
  * Crée les contrôleurs partagés, retient ceux fournis en surcharge et respecte ceux désactivés
@@ -11,15 +14,14 @@ import { resolveController, useDefaultControllers } from './useControllers.ts';
  * React.
  */
 export function GlazeProvider({ children, ...overrides }: GlazeProviderProps) {
-    const defaults = useDefaultControllers();
     const value = useMemo<GlazeControllers>(
         () => ({
-            view: resolveController(overrides.view, defaults.view),
-            pointer: resolveController(overrides.pointer, defaults.pointer),
-            clock: resolveController(overrides.clock, defaults.clock),
-            uniforms: overrides.uniforms ?? defaults.uniforms,
+            view: overrides.view === undefined ? new View() : overrides.view,
+            pointer: overrides.pointer === undefined ? new Pointer() : overrides.pointer,
+            clock: overrides.clock === undefined ? new Clock() : overrides.clock,
+            uniforms: overrides.uniforms ?? new Uniforms(),
         }),
-        [overrides.view, overrides.pointer, overrides.clock, overrides.uniforms, defaults],
+        [overrides.view, overrides.pointer, overrides.clock, overrides.uniforms],
     );
 
     return <GlazeContext.Provider value={value}>{children}</GlazeContext.Provider>;
