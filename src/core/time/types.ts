@@ -1,7 +1,5 @@
 import type { Clock } from './Clock.ts';
 
-export type FrameMode = 'continuous' | 'on-demand';
-
 export interface ClockOptions {
     tickIntervalSeconds?: number;
     speed?: number;
@@ -23,7 +21,6 @@ export interface FrameInfo {
 }
 
 export interface FrameSchedulerOptions {
-    mode?: FrameMode;
     /** `undefined` crée une Clock par défaut ; `null` fige le temps : aucun tick n'est dû. */
     clock?: Clock | null;
     onFrame: (frame: FrameInfo) => void;

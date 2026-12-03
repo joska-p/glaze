@@ -5,7 +5,7 @@ import type { PipelineDescription } from '../core/pipeline/types.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
 import type { Pointer } from '../core/pointer/Pointer.ts';
 import type { Clock } from '../core/time/Clock.ts';
-import type { FrameInfo, FrameMode } from '../core/time/types.ts';
+import type { FrameInfo } from '../core/time/types.ts';
 import type { View } from '../core/view/View.ts';
 
 export interface GlazeFrameContext {
@@ -52,7 +52,6 @@ export interface GlazeProviderProps {
 
 export interface GlazeCanvasProps {
     readonly pipeline: PipelineDescription;
-    readonly mode?: FrameMode;
     readonly onMount?: (canvas: HTMLCanvasElement) => (() => void) | void;
     readonly onBeforeFrame?: (context: GlazeFrameContext) => void;
     readonly onError?: (error: Error) => void;

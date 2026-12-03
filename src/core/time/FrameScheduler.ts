@@ -1,18 +1,16 @@
 import { Clock } from './Clock.ts';
-import type { ClockStep, FrameInfo, FrameMode, FrameSchedulerOptions } from './types.ts';
+import type { ClockStep, FrameInfo, FrameSchedulerOptions } from './types.ts';
 
 /** Temps figé quand la clock est désactivée (`null`) : aucun tick, pas de temps écoulé. */
 const FROZEN_CLOCK_STEP: ClockStep = { ticksDue: 0, elapsedSeconds: 0, tickCount: 0 };
 
 /**
- * Décide quand produire une frame (en mode continu ou à la demande via render gate). S'appuie sur
- * un planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU. En mode
- * continu, rend tant que la clock avance ; une clock figée (pause, vitesse nulle ou `null`) ne
- * produit des frames que sur invalidation ou tick dû.
+ * Décide quand produire une frame via un render gate (invalidation ou tick dû). S'appuie sur un
+ * planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU. La cadence
+ * d'affichage est donc celle de la clock : une clock lente produit peu de frames.
  */
 export class FrameScheduler {
     readonly clock: Clock | null;
-    private mode: FrameMode;
     private readonly onFrame: (frame: FrameInfo) => void;
     private readonly requestFrame: (callback: FrameRequestCallback) => number;
     private readonly cancelFrame: (handle: number) => void;
@@ -23,7 +21,6 @@ export class FrameScheduler {
     private lastRenderTimestampMilliseconds: number | null = null;
 
     constructor(options: FrameSchedulerOptions) {
-        this.mode = options.mode ?? 'continuous';
         // `undefined` crée la clock par défaut ; `null` la désactive explicitement (temps figé).
         this.clock = options.clock === undefined ? new Clock() : options.clock;
         this.onFrame = options.onFrame;
@@ -33,19 +30,8 @@ export class FrameScheduler {
             options.cancelFrame ?? ((handle) => globalThis.cancelAnimationFrame(handle));
     }
 
-    get currentMode(): FrameMode {
-        return this.mode;
-    }
-
     get isRunning(): boolean {
         return this.running;
-    }
-
-    setMode(mode: FrameMode): void {
-        this.mode = mode;
-        if (mode === 'continuous') {
-            this.dirty = true;
-        }
     }
 
     /** Signale qu'une frame doit être produite au prochain passage. */
@@ -83,8 +69,7 @@ export class FrameScheduler {
 
         const clockStep = this.clock?.advance(timestampMilliseconds) ?? FROZEN_CLOCK_STEP;
         const timeIsFrozen = this.clock === null || !this.clock.isRunning;
-        const shouldRender =
-            this.dirty || clockStep.ticksDue > 0 || (this.mode === 'continuous' && !timeIsFrozen);
+        const shouldRender = this.dirty || clockStep.ticksDue > 0;
 
         if (shouldRender) {
             this.renderFrame(timestampMilliseconds, clockStep.elapsedSeconds, clockStep.ticksDue);

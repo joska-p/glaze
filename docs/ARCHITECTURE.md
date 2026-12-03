@@ -17,10 +17,10 @@ One package, with these folder boundaries:
 
 - `Clock` turns real time into ticks due. It supports pause, speed, manual step, tick interval and
   reset. A safety cap (`MAX_TICKS_PER_FRAME = 8`) limits how many ticks one frame may run.
-- `FrameScheduler` decides when to render. In `continuous` mode it renders on every animation frame
-  while the clock advances. In `on-demand` mode, and whenever the clock is frozen (paused, zero
-  speed or `null`), it renders only when `invalidate()` was called or when ticks are due. Skipped
-  frames reset the delta baseline, so the first frame after an idle period reports a zero delta.
+- `FrameScheduler` decides when to render: when `invalidate()` was called or when ticks are due. The
+  clock tick rate therefore caps the frame rate; a slow or frozen clock (paused, zero speed or
+  `null`) produces no automatic frames. Frames skipped while the clock is frozen reset the delta
+  baseline, so the first frame after an idle period reports a zero delta.
 - `FrameInfo` carries the timestamp, delta, elapsed time, ticks due and frame index to `onFrame`.
 
 ### `core/pipeline`
@@ -104,8 +104,8 @@ One package, with these folder boundaries:
 - `ConwayScenario` — R-pentomino cellular automaton. Init, tick and frame passes, a brush pass, a
   tick interval of 8 per second, pause/step/reset controls. Pausing stops idle frames; brush and
   view interactions still invalidate.
-- `FractalScenario` — Mandelbrot viewer. On-demand rendering, clock and pointer disabled, pan/zoom
-  through `CameraControls`.
+- `FractalScenario` — Mandelbrot viewer. Clock and pointer disabled, so it renders only when the view
+  invalidates; pan/zoom through `CameraControls`.
 - `ShadertoyScenario` — default `mainImage` shader through the adapter, with clock pause and reset.
   Pausing stops idle frames and freezes `iTime`.
 
@@ -115,7 +115,7 @@ One package, with these folder boundaries:
    description) and `FrameScheduler`, then publishes the engine in the store.
 2. `FrameScheduler.start()` schedules an animation frame.
 3. On each tick of the animation frame, the clock returns the ticks due. The scheduler renders if
-   it was invalidated, if ticks are due, or if the mode is continuous and the clock is advancing.
+   it was invalidated or if ticks are due.
 4. `GlazeCanvas` writes frame uniforms, calls `runtime.render(ticksDue)`, then `pointer.endFrame()`.
 5. The runtime runs `init` passes if needed, then the declared passes in order; a `tick` pass
    repeats `ticksDue` times. A feedback pass swaps its ping-pong textures.

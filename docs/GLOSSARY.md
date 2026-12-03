@@ -15,7 +15,7 @@ and free of implementation details.
 | **Tick interval**         | Duration between two ticks.                                                                              |
 | **Ticks due**             | Integer number of ticks to run for the current frame.                                                    |
 | **Frame**                 | One rendered output. May happen with or without ticks.                                                   |
-| **Frame scheduler**       | Decides when to render, in continuous or on-demand mode.                                                 |
+| **Frame scheduler**       | Decides when to render: on invalidation or when ticks are due.                                           |
 | **Render gate**           | The "render only when necessary" behaviour, carried by the frame scheduler.                              |
 | **Invalidate**            | Mark that a frame should be produced.                                                                    |
 | **Pass**                  | A shader that writes to a target: the screen or a resource.                                              |

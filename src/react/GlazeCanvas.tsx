@@ -43,28 +43,15 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
  * React.
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
-    const {
-        pipeline,
-        mode = 'continuous',
-        onMount,
-        onBeforeFrame,
-        onError,
-        className,
-        style,
-    } = props;
+    const { pipeline, onMount, onBeforeFrame, onError, className, style } = props;
     const { clock, uniforms, view, pointer } = useGlaze();
     const engineStore = useEngineStore();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const schedulerRef = useRef<FrameScheduler | null>(null);
-    const modeRef = useLatest(mode);
     const onMountRef = useLatest(onMount);
     const onBeforeFrameRef = useLatest(onBeforeFrame);
     const onErrorRef = useLatest(onError);
-
-    useEffect(() => {
-        schedulerRef.current?.setMode(mode);
-    }, [mode]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -102,7 +89,6 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             });
 
             scheduler = new FrameScheduler({
-                mode: modeRef.current,
                 clock,
                 onFrame: (frame) => {
                     if (!runtime) {

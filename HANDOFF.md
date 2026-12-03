@@ -4,21 +4,23 @@ Temporary working note. Delete it once the session's work is committed and the n
 
 **Date:** 2026-12-03
 **Branch:** `main`
-**State:** the pause/redraw fix is in the working tree, not committed yet. Latest commit: `4b90a77`
-(add `Fps`).
+**State:** the paused-render fix is committed (`ff8fdfb`). The working tree removes the scheduler
+mode; not committed yet.
 
 ## Where things stand
 
-The session fixed idle rendering while the clock is paused. Conway and Shadertoy used to redraw
-every animation frame in `continuous` mode even with `ticksDue = 0`. The scheduler now treats a
-frozen clock as a reason not to render; invalidations and due ticks still produce frames.
+The scheduler now only renders on invalidation or a due tick. The previous pause fix already stopped
+automatic frames while the clock was frozen; the `continuous`/`on-demand` mode was removed on top of
+it because `on-demand` was the only behaviour left in use. A slow clock now caps the frame rate.
 
 ## What changed
 
 - `src/core/time/Clock.ts` — added `isRunning` (`!paused && speed > 0`).
-- `src/core/time/FrameScheduler.ts` — `continuous` renders only while the clock advances. A frozen
-  clock (paused, zero speed or `null`) falls back to the render gate: dirty or ticks due. Skipped
-  frames reset the delta baseline so the first frame after idle reports `deltaSeconds = 0`.
+- `src/core/time/FrameScheduler.ts` — renders only when dirty or ticks are due; the `mode` option,
+  `setMode` and `currentMode` are gone. Frames skipped while the clock is frozen reset the delta
+  baseline so the first frame after idle reports `deltaSeconds = 0`.
+- `src/react/GlazeCanvas.tsx`, `src/react/types.ts`, `src/scenarios/fractal/Scene.tsx` — removed the
+  `mode` prop and its plumbing; the fractal now relies on `clock = null` alone.
 - `src/react/useFps.ts` — falls back to `0` after an idle timeout (max 1 s, 4× the update interval)
   instead of staying frozen on the last FPS sample.
 - `src/scenarios/fractal/Scene.tsx`, `src/scenarios/shadertoy/Scene.tsx` — removed the
@@ -32,23 +34,26 @@ frozen clock as a reason not to render; invalidations and due ticks still produc
 - **Pause stops idle frames, not interaction.** The archived v0 decisions said “pause = 0 tick but
   frames continue” so the Conway brush could paint while paused. Invalidation already covers that:
   pointer, view, uniform, reset and resize all call `invalidate()`. Idle redraw was pure waste.
-- **`null` clock no longer drives continuous frames.** A frozen clock means no automatic frames;
-  consumers that animate without a clock must invalidate explicitly.
+- **The scheduler has one rendering rule.** Rendering on invalidation or a due tick covers every
+  scenario; `continuous` only differed when presentation should run faster than the tick rate, which
+  no scenario needs yet. Dropping it keeps the tick rate as the single time base.
+- **`null` clock drives no automatic frames.** Consumers that animate without a clock must invalidate
+  explicitly.
 - **FPS drops to zero by timeout.** `useFps` only received samples on frames, so without new frames
-  it stayed at the last value. The timer makes the readout honest for pauses and on-demand idle.
+  it stayed at the last value. The timer makes the readout honest for pauses and idle periods.
 
 ## Verification
 
 - `vp check --fix` passes (42 files, no warnings, lint or type errors).
 - `vp build` passes.
 - Scheduler behaviour checked with a throwaway Node script: 0 renders while paused, manual step
-  still renders once, resume delta is 0, on-demand tick deltas keep the tick interval.
+  still renders once, resume delta is 0, tick deltas keep the tick interval.
 - No automated tests were added, per the prototype policy in `AGENTS.md`.
 
 ## Gotchas for the next agent
 
-- `continuous` now depends on `clock.isRunning`. With a `null` or paused clock, a scenario that
-  wants frames must call `invalidate()` (directly or through a controller/reset).
+- The scheduler frames follow the render gate only. With a `null`, paused or slow clock, a scenario
+  that wants more frames must call `invalidate()` (directly or through a controller/reset).
 - Never create controllers inline in JSX (`clock={new Clock()}`, `view={new View()}`). Use
   `useState(() => ...)` or another stable identity.
 - `useEngine()` must be called under a `<GlazeProvider>`; the engine is `null` until the canvas

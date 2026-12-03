@@ -59,7 +59,6 @@ export function Scene() {
         <>
             <GlazeCanvas
                 pipeline={FRACTAL_PIPELINE}
-                mode="on-demand"
                 onError={(error) => setErrorMessage(error.message)}
                 style={{ display: 'block', width: '100%', height: '100%' }}
             />
