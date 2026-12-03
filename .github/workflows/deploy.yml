@@ -39,7 +39,7 @@ jobs:
             # Téléverse le dossier de sortie généré par le build de l'application
             # (Puisqu'on lance la commande depuis la racine, le chemin relatif est conservé)
             - name: Upload artifact
-              uses: actions/upload-pages-artifact@v5
+              uses: actions/upload-pages-artifact@v7
               with:
                   path: ./dist
 
