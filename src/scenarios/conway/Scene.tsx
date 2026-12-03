@@ -41,6 +41,7 @@ precision highp float;
 
 uniform sampler2D uState;
 uniform vec2 uGridSize;
+uniform float uBrushRadius; // rayon du pinceau, en cellules
 uniform vec2 uPointerPosition;
 uniform vec2 uPointerPreviousPosition;
 uniform float uPointerPressed;
@@ -62,8 +63,9 @@ void main() {
 
     // Le pinceau couvre le segment parcouru depuis la frame précédente : même à cadence lente,
     // le trait reste continu au lieu de laisser des trous entre deux positions.
+    // uBrushRadius est exprime en cellules ; la scene occupe [-1, 1], donc 1 cellule = 2 / uGridSize.
     vec2 scene = 2.0 * gl_FragCoord.xy / uGridSize - 1.0;
-    float brushRadius = 3.0 / uGridSize.x; // trois cellules de diametre
+    float brushRadius = uBrushRadius * 2.0 / uGridSize.x;
     bool paints =
         uPointerPressed > 0.5 &&
         distanceToSegment(scene, uPointerPreviousPosition, uPointerPosition) < brushRadius;

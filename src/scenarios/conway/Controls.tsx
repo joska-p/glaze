@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 
 import { Fps } from '../../react/Fps.tsx';
-import { useClock, useEngine } from '../../react/hooks.ts';
+import { useClock, useEngine, useUniforms } from '../../react/hooks.ts';
 
 export function Controls() {
     const [paused, setPaused] = useState(true);
+    const [brushRadius, setBrushRadius] = useState(1.5);
     const clock = useClock();
     const engine = useEngine();
+    const uniforms = useUniforms();
 
     function handleTogglePause(): void {
         setPaused(clock.togglePause());
+    }
+
+    function handleBrushRadiusChange(event: ChangeEvent<HTMLInputElement>): void {
+        const value = parseFloat(event.target.value);
+        setBrushRadius(value);
+        uniforms.set('uBrushRadius', value);
     }
 
     function handleReset(): void {
@@ -45,6 +54,27 @@ export function Controls() {
             <button type="button" onClick={handleReset}>
                 Reset
             </button>
+            <label
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 12,
+                    color: '#cbd5e1',
+                    whiteSpace: 'nowrap',
+                }}
+            >
+                Pinceau ({brushRadius.toFixed(1)} cellules)
+                <input
+                    type="range"
+                    min="0.1"
+                    max="10"
+                    step="0.1"
+                    value={brushRadius}
+                    onChange={handleBrushRadiusChange}
+                    style={{ width: 110 }}
+                />
+            </label>
             <Fps style={{ alignSelf: 'center', opacity: 0.85 }} />
         </div>
     );

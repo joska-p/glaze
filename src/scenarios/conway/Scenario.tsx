@@ -15,7 +15,9 @@ const TICK_INTERVAL_SECONDS = 1 / 8;
 /** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong. */
 export function Scenario() {
     const [clock] = useState(() => new Clock({ tickIntervalSeconds: TICK_INTERVAL_SECONDS }));
-    const [uniforms] = useState(() => new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] }));
+    const [uniforms] = useState(
+        () => new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE], uBrushRadius: 1.5 }),
+    );
 
     return (
         <GlazeProvider clock={clock} uniforms={uniforms}>
