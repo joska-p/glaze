@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Fps } from '../../react/Fps.tsx';
 import { useClock, useEngine } from '../../react/hooks.ts';
 
 export function Controls() {
-    const [paused, setPaused] = useState(false);
+    const [paused, setPaused] = useState(true);
     const clock = useClock();
     const engine = useEngine();
 
@@ -15,6 +15,10 @@ export function Controls() {
     function handleReset(): void {
         engine?.runtime.reset();
     }
+
+    useEffect(() => {
+        clock.pause();
+    }, [clock]);
 
     return (
         <div

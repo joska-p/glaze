@@ -14,7 +14,7 @@ export function Scenario() {
     );
 
     return (
-        <GlazeProvider uniforms={adapter.uniforms} pointer={null} view={null}>
+        <GlazeProvider uniforms={adapter.uniforms} view={null}>
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <Scene adapter={adapter} />
                 <Controls resetAdapter={adapter.reset} />
