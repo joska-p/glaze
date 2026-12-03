@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
-import type { PipelineDescription } from '../core/pipeline/types.ts';
-import { pan, zoom } from '../core/view/interactions.ts';
-import { View } from '../core/view/View.ts';
-import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
-import { GlazeProvider } from '../react/GlazeProvider.tsx';
+import type { PipelineDescription } from '../../core/pipeline/types.ts';
+import { pan, zoom } from '../../core/view/interactions.ts';
+import { View } from '../../core/view/View.ts';
+import { GlazeCanvas } from '../../react/GlazeCanvas.tsx';
+import { GlazeProvider } from '../../react/GlazeProvider.tsx';
 
 const MANDELBROT_FRAGMENT_SHADER = `#version 300 es
 precision highp float;

@@ -1,17 +1,9 @@
 import { useState } from 'react';
 
-import type { PipelineDescription } from '../core/pipeline/types.ts';
-import { Uniforms } from '../core/pipeline/Uniforms.ts';
-import { Clock } from '../core/time/Clock.ts';
-import { CameraControls } from '../react/CameraControls.tsx';
-import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
-import { GlazeProvider } from '../react/GlazeProvider.tsx';
-import { useClock, useSurface } from '../react/hooks.ts';
+import type { PipelineDescription } from '../../core/pipeline/types.ts';
+import { GlazeCanvas } from '../../react/GlazeCanvas.tsx';
 
 const GRID_SIZE = 128;
-
-// 8 ticks par seconde : assez lent pour suivre les générations à l'œil.
-const TICK_INTERVAL_SECONDS = 1 / 8;
 
 const SEED_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
@@ -180,86 +172,37 @@ const CONWAY_PIPELINE: PipelineDescription = {
     ],
 };
 
-function Controls() {
-    const [paused, setPaused] = useState(false);
-    const clock = useClock();
-    const surface = useSurface();
-
-    function handleTogglePause(): void {
-        setPaused(clock.togglePause());
-    }
-
-    function handleReset(): void {
-        surface?.runtime.reset();
-    }
-
-    return (
-        <div
-            style={{
-                position: 'absolute',
-                top: 12,
-                left: 12,
-                display: 'flex',
-                gap: 8,
-                padding: '6px 10px',
-                borderRadius: 6,
-                background: 'rgba(16, 17, 22, 0.72)',
-                color: '#f3f4f6',
-                fontFamily: 'system-ui, sans-serif',
-                fontSize: 13,
-            }}
-        >
-            <button type="button" onClick={handleTogglePause}>
-                {paused ? 'Reprendre' : 'Pause'}
-            </button>
-            <button type="button" onClick={() => clock.step()}>
-                Step
-            </button>
-            <button type="button" onClick={handleReset}>
-                Reset
-            </button>
-        </div>
-    );
-}
-
-/** Scénario Conway minimal validant les cadences init/tick/frame et le ping-pong. */
-export function ConwayScenario() {
+export function Scene() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const [clock] = useState(() => new Clock({ tickIntervalSeconds: TICK_INTERVAL_SECONDS }));
-    const [uniforms] = useState(() => new Uniforms({ uGridSize: [GRID_SIZE, GRID_SIZE] }));
 
     return (
-        <GlazeProvider clock={clock} uniforms={uniforms}>
-            <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
-                <GlazeCanvas
-                    pipeline={CONWAY_PIPELINE}
-                    onError={(error) => setErrorMessage(error.message)}
-                    style={{ display: 'block', width: '100%', height: '100%' }}
-                    onBeforeFrame={() => {
-                        console.log('render');
+        <>
+            <GlazeCanvas
+                pipeline={CONWAY_PIPELINE}
+                onError={(error) => setErrorMessage(error.message)}
+                style={{ display: 'block', width: '100%', height: '100%' }}
+                onBeforeFrame={() => {
+                    console.log('render');
+                }}
+            />
+            {errorMessage && (
+                <div
+                    role="alert"
+                    style={{
+                        position: 'absolute',
+                        bottom: 12,
+                        left: 12,
+                        padding: '8px 12px',
+                        borderRadius: 6,
+                        background: 'rgba(153, 27, 27, 0.9)',
+                        color: '#fff',
+                        fontFamily: 'monospace',
+                        fontSize: 13,
                     }}
-                />
-                <CameraControls enablePan={true} enableZoom={true} />
-                <Controls />
-                {errorMessage && (
-                    <div
-                        role="alert"
-                        style={{
-                            position: 'absolute',
-                            bottom: 12,
-                            left: 12,
-                            padding: '8px 12px',
-                            borderRadius: 6,
-                            background: 'rgba(153, 27, 27, 0.9)',
-                            color: '#fff',
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                        }}
-                    >
-                        {errorMessage}
-                    </div>
-                )}
-            </main>
-        </GlazeProvider>
+                >
+                    {errorMessage}
+                </div>
+            )}
+        </>
     );
 }

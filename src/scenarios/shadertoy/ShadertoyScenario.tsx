@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
-import { createShadertoyAdapter } from '../core/shadertoy/adapter.ts';
-import { GlazeCanvas } from '../react/GlazeCanvas.tsx';
-import { GlazeProvider } from '../react/GlazeProvider.tsx';
-import { useClock } from '../react/hooks.ts';
-import type { GlazeFrameContext } from '../react/types.ts';
+import { createShadertoyAdapter } from '../../core/shadertoy/adapter.ts';
+import { GlazeCanvas } from '../../react/GlazeCanvas.tsx';
+import { GlazeProvider } from '../../react/GlazeProvider.tsx';
+import { useClock } from '../../react/hooks.ts';
+import type { GlazeFrameContext } from '../../react/types.ts';
 
 const DEFAULT_FRAGMENT_SHADER = `
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
