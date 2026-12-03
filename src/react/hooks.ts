@@ -35,6 +35,7 @@ export function useView(): View {
     return requireController(useGlaze().view, 'useView');
 }
 
+/** @public */
 export function usePointer(): Pointer {
     return requireController(useGlaze().pointer, 'usePointer');
 }
@@ -43,6 +44,7 @@ export function useClock(): Clock {
     return requireController(useGlaze().clock, 'useClock');
 }
 
+/** @public */
 export function useUniforms(): Uniforms {
     return useGlaze().uniforms;
 }

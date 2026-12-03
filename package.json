@@ -7,6 +7,7 @@
         "dev": "vp dev",
         "build": "tsc && vp build",
         "preview": "vp preview",
+        "knip": "knip",
         "prepare": "vp config"
     },
     "dependencies": {
@@ -14,8 +15,11 @@
         "react-dom": "^19.3.1"
     },
     "devDependencies": {
+        "@knip/mcp": "^0.0.40",
+        "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
+        "knip": "^6.50.0",
         "typescript": "~7.0.2",
         "vite": "catalog:",
         "vite-plus": "catalog:"

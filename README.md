@@ -20,10 +20,11 @@ are a Shadertoy viewer, a cellular automaton and a Mandelbrot fractal.
 vp install
 vp dev
 vp check
+pnpm knip
 ```
 
 `vp dev` serves the current scenario (see `src/main.ts`). `vp check` formats, lints and type-checks
-the workspace.
+the workspace. `pnpm knip` finds unused files, exports and dependencies.
 
 ## What is here
 

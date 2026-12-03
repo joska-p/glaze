@@ -42,8 +42,6 @@ One package, with these folder boundaries:
 - `View` is a 2D transform (`center` + `zoom`) with `panBy`, `zoomAt`, `reset` and `subscribe`.
 - Coordinate convention: origin at the canvas centre, `y` up, `[-1, 1]` on the smaller side; the
   other axis follows the aspect ratio.
-- `pan` and `zoom` are optional DOM helpers that attach their own listeners to a canvas and return a
-  cleanup function.
 - `coordinates` converts client/screen points to scene points.
 
 ### `core/pointer`

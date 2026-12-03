@@ -40,9 +40,8 @@ const SCENARIO_ENTRIES = [
 ] as const satisfies readonly ScenarioEntryDefinition[];
 
 export type ScenarioEntry = (typeof SCENARIO_ENTRIES)[number];
-export type ScenarioEntryId = ScenarioEntry['id'];
 
-export const scenarioEntryById = new Map<string, ScenarioEntry>(
+const scenarioEntryById = new Map<string, ScenarioEntry>(
     SCENARIO_ENTRIES.map((entry) => [entry.id, entry]),
 );
 
