@@ -49,13 +49,18 @@ const SCENARIO_ENTRIES = [
 ] as const satisfies readonly ScenarioEntryDefinition[];
 
 export type ScenarioEntry = (typeof SCENARIO_ENTRIES)[number];
+export type ScenarioEntryId = ScenarioEntry['id'];
 
 const scenarioEntryById = new Map<string, ScenarioEntry>(
     SCENARIO_ENTRIES.map((entry) => [entry.id, entry]),
 );
 
-export function getScenarioEntry(id: string | undefined): ScenarioEntry | undefined {
-    return scenarioEntryById.get(id ?? '');
+export function isScenarioEntryId(id: string): id is ScenarioEntryId {
+    return scenarioEntryById.has(id);
+}
+
+export function getScenarioEntry(id: ScenarioEntryId): ScenarioEntry {
+    return scenarioEntryById.get(id) ?? DEFAULT_SCENARIO_ENTRY;
 }
 
 export const scenarioOptions = SCENARIO_ENTRIES.map(({ id, label }) => ({
