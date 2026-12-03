@@ -9,7 +9,7 @@ interface ScenarioEntryDefinition<TId extends string = string> {
 
 export const DEFAULT_SCENARIO_ENTRY = {
     id: 'conway',
-    label: 'Conway',
+    label: 'conway',
     Scenario: lazy(() =>
         import('./conway/Scenario').then((m) => ({
             default: m.Scenario,
@@ -19,6 +19,24 @@ export const DEFAULT_SCENARIO_ENTRY = {
 
 const SCENARIO_ENTRIES = [
     DEFAULT_SCENARIO_ENTRY,
+    {
+        id: 'fractal',
+        label: 'fractal',
+        Scenario: lazy(() =>
+            import('./fractal/Scenario').then((m) => ({
+                default: m.Scenario,
+            })),
+        ),
+    },
+    {
+        id: 'shadertoy',
+        label: 'shadertoy',
+        Scenario: lazy(() =>
+            import('./shadertoy/Scenario').then((m) => ({
+                default: m.Scenario,
+            })),
+        ),
+    },
 ] as const satisfies readonly ScenarioEntryDefinition[];
 
 export type ScenarioEntry = (typeof SCENARIO_ENTRIES)[number];
