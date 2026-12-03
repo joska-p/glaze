@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { Fps } from '../../react/Fps.tsx';
-import { useClock } from '../../react/hooks.ts';
+import { useClock, useEngine } from '../../react/hooks.ts';
 
 interface ControlsProps {
     resetAdapter: () => void;
@@ -10,6 +10,7 @@ interface ControlsProps {
 export function Controls({ resetAdapter }: ControlsProps) {
     const [paused, setPaused] = useState(false);
     const clock = useClock();
+    const engine = useEngine();
 
     function handleTogglePause(): void {
         setPaused(clock.togglePause());
@@ -18,6 +19,8 @@ export function Controls({ resetAdapter }: ControlsProps) {
     function handleReset(): void {
         clock.reset();
         resetAdapter();
+        // Le reset doit produire une frame même quand le temps est en pause.
+        engine?.scheduler.invalidate();
     }
 
     return (

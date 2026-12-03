@@ -20,7 +20,6 @@ export function Scene({ adapter }: SceneProps) {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     function handleBeforeFrame(context: GlazeFrameContext): void {
-        console.log('render');
         const input: ShadertoyFrameInput = {
             width: context.width,
             height: context.height,

@@ -6,8 +6,9 @@ const FROZEN_CLOCK_STEP: ClockStep = { ticksDue: 0, elapsedSeconds: 0, tickCount
 
 /**
  * Décide quand produire une frame (en mode continu ou à la demande via render gate). S'appuie sur
- * un planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU. Sans clock
- * (`null`), seules les invalidations produisent des frames à la demande.
+ * un planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU. En mode
+ * continu, rend tant que la clock avance ; une clock figée (pause, vitesse nulle ou `null`) ne
+ * produit des frames que sur invalidation ou tick dû.
  */
 export class FrameScheduler {
     readonly clock: Clock | null;
@@ -81,10 +82,16 @@ export class FrameScheduler {
         this.animationFrameHandle = null;
 
         const clockStep = this.clock?.advance(timestampMilliseconds) ?? FROZEN_CLOCK_STEP;
-        const shouldRender = this.mode === 'continuous' || this.dirty || clockStep.ticksDue > 0;
+        const timeIsFrozen = this.clock === null || !this.clock.isRunning;
+        const shouldRender =
+            this.dirty || clockStep.ticksDue > 0 || (this.mode === 'continuous' && !timeIsFrozen);
 
         if (shouldRender) {
             this.renderFrame(timestampMilliseconds, clockStep.elapsedSeconds, clockStep.ticksDue);
+        } else if (timeIsFrozen) {
+            // Aucune frame n'a été produite pendant que le temps était figé : oublier l'horodatage
+            // évite de compter toute la pause comme delta de la première frame au redémarrage.
+            this.lastRenderTimestampMilliseconds = null;
         }
 
         if (this.running) {

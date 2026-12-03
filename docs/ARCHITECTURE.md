@@ -9,7 +9,7 @@ One package, with these folder boundaries:
 
 - `src/core/` — no React.
 - `src/react/` — thin React facade over the core.
-- `src/scenario/` — reference experiments that exercise the library.
+- `src/scenarios/` — reference experiments that exercise the library.
 
 ## Core
 
@@ -17,9 +17,10 @@ One package, with these folder boundaries:
 
 - `Clock` turns real time into ticks due. It supports pause, speed, manual step, tick interval and
   reset. A safety cap (`MAX_TICKS_PER_FRAME = 8`) limits how many ticks one frame may run.
-- `FrameScheduler` decides when to render. In `continuous` mode it renders on every animation frame.
-  In `on-demand` mode it renders when `invalidate()` was called or when ticks are due. A `null`
-  clock freezes time and disables ticks.
+- `FrameScheduler` decides when to render. In `continuous` mode it renders on every animation frame
+  while the clock advances. In `on-demand` mode, and whenever the clock is frozen (paused, zero
+  speed or `null`), it renders only when `invalidate()` was called or when ticks are due. Skipped
+  frames reset the delta baseline, so the first frame after an idle period reports a zero delta.
 - `FrameInfo` carries the timestamp, delta, elapsed time, ticks due and frame index to `onFrame`.
 
 ### `core/pipeline`
@@ -84,27 +85,29 @@ One package, with these folder boundaries:
 - `CameraControls` reads the published engine through `useEngine` and wires pan and zoom on its
   `InputManager`. It no longer depends on mount or effect order.
 - `Fps` and `useFps` provide a throttled, smoothed FPS readout for debugging, subscribed through
-  the engine rather than `onBeforeFrame`.
+  the engine rather than `onBeforeFrame`. When no frame arrives for a while, the readout falls back
+  to zero instead of staying frozen on the last value.
 - Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`, `useEngine`, `useFps`.
 
 ### Current weak points
 
 - **Provider is currently required.** `useGlaze` throws without a provider, although the previous
   docs described local fallbacks. This is an implementation gap, not a settled design.
-- **Two camera-control styles coexist.** `FractalScenario` uses `pan`/`zoom` through `onMount`;
-  `ConwayScenario` uses `CameraControls`.
 - **Escape hatches.** `GlazeCanvas` still exposes `onMount` and `onBeforeFrame`. Their long-term role
-  is unclear now that `useEngine` gives access to the canvas and runtime.
+  is unclear now that `useEngine` gives access to the canvas and runtime. `onBeforeFrame` still
+  updates the Shadertoy frame uniforms; `onMount` is unused by the scenarios.
 - **Frame uniform policy in React.** `uResolution`, `uView*` and `uPointer*` are injected by the
   facade. It is not obvious that this belongs in React rather than in the core runtime.
 
 ## Scenarios
 
 - `ConwayScenario` — R-pentomino cellular automaton. Init, tick and frame passes, a brush pass, a
-  tick interval of 8 per second, pause/step/reset controls.
+  tick interval of 8 per second, pause/step/reset controls. Pausing stops idle frames; brush and
+  view interactions still invalidate.
 - `FractalScenario` — Mandelbrot viewer. On-demand rendering, clock and pointer disabled, pan/zoom
-  through `onMount`.
+  through `CameraControls`.
 - `ShadertoyScenario` — default `mainImage` shader through the adapter, with clock pause and reset.
+  Pausing stops idle frames and freezes `iTime`.
 
 ## Frame flow
 
@@ -112,7 +115,7 @@ One package, with these folder boundaries:
    description) and `FrameScheduler`, then publishes the engine in the store.
 2. `FrameScheduler.start()` schedules an animation frame.
 3. On each tick of the animation frame, the clock returns the ticks due. The scheduler renders if
-   the mode is continuous, if it was invalidated, or if ticks are due.
+   it was invalidated, if ticks are due, or if the mode is continuous and the clock is advancing.
 4. `GlazeCanvas` writes frame uniforms, calls `runtime.render(ticksDue)`, then `pointer.endFrame()`.
 5. The runtime runs `init` passes if needed, then the declared passes in order; a `tick` pass
    repeats `ticksDue` times. A feedback pass swaps its ping-pong textures.

@@ -2,104 +2,71 @@
 
 Temporary working note. Delete it once the session's work is committed and the next topic starts.
 
-**Date:** 2026-12-02
-**Branch:** `master`
-**State:** the session's work is committed on `master` (see `git log -1`). The working tree should be
-clean.
+**Date:** 2026-12-03
+**Branch:** `main`
+**State:** the pause/redraw fix is in the working tree, not committed yet. Latest commit: `4b90a77`
+(add `Fps`).
 
 ## Where things stand
 
-The session's topic was **runtime ownership**: clarify who owns the canvas, input manager, WebGL
-runtime and frame scheduler, and remove the implicit provider/canvas coupling.
-
-The chosen model:
-
-- **The canvas owns the GPU surface** (`HTMLCanvasElement`, `InputManager`, `PipelineRuntime`,
-  `FrameScheduler`).
-- **The provider owns the controllers** (`View`, `Pointer`, `Clock`, `Uniforms`) and an empty
-  `EngineStore`.
-- **The store is the handshake**: the canvas publishes its engine when mounted and clears it
-  when unmounted; controls read it through `useEngine()`.
-
-This resolves three weak points listed in `docs/ARCHITECTURE.md`: the provider/canvas split, the
-`canvasRef`/`inputManagerRef` registries mixed into `GlazeControllers`, and the mount-order
-dependency in `CameraControls`.
+The session fixed idle rendering while the clock is paused. Conway and Shadertoy used to redraw
+every animation frame in `continuous` mode even with `ticksDue = 0`. The scheduler now treats a
+frozen clock as a reason not to render; invalidations and due ticks still produce frames.
 
 ## What changed
 
-Added:
-
-- `src/core/engine/EngineStore.ts` — `Engine` interface and `EngineStore` observable slot.
-  `get` and `subscribe` are arrow properties with stable identity, so React can read it with
-  `useSyncExternalStore`.
-- `src/react/GlazeContext.ts` now carries `GlazeContextValue | null`:
-  `{ controllers: GlazeControllers; engineStore: EngineStore }`.
-
-Modified:
-
-- `src/react/types.ts` — `GlazeControllers` no longer carries `canvasRef`/`inputManagerRef`; added
-  `GlazeContextValue`; removed the `onRuntimeReady` prop from `GlazeCanvasProps`.
-- `src/react/GlazeProvider.tsx` — creates the controllers and the store, exposes both through a
-  **single** `GlazeContext.Provider`. The store is memoized separately so controller overrides do
-  not recreate it.
-- `src/react/GlazeCanvas.tsx` — uses a local `canvasRef`; creates `InputManager` only after a
-  successful WebGL2 context (fixes a leak on failure); publishes the engine in the store; clears
-  it on cleanup; disposes the input manager on runtime/scheduler creation failure.
-- `src/react/hooks.ts` — internal `useGlazeContext()`; `useGlaze()` returns controllers;
-  `useEngineStore()` returns the store; new public `useEngine()`.
-- `src/react/CameraControls.tsx` — reads `useEngine()` instead of the old refs. No longer depends on
-  mount or effect order.
-- `src/scenario/ConwayScenario.tsx` — `Clock` and `Uniforms` are created once with `useState(() =>
-  ...)`; `Reset` calls `engine?.runtime.reset()` from `Controls` (inside the provider); removed
-  `onRuntimeReady` usage.
-- `docs/ARCHITECTURE.md` — new `core/engine` section, updated React facade, frame flow and open
-  questions.
-- `docs/GLOSSARY.md` — added **Engine** and **Engine store**, updated **Provider**.
+- `src/core/time/Clock.ts` — added `isRunning` (`!paused && speed > 0`).
+- `src/core/time/FrameScheduler.ts` — `continuous` renders only while the clock advances. A frozen
+  clock (paused, zero speed or `null`) falls back to the render gate: dirty or ticks due. Skipped
+  frames reset the delta baseline so the first frame after idle reports `deltaSeconds = 0`.
+- `src/react/useFps.ts` — falls back to `0` after an idle timeout (max 1 s, 4× the update interval)
+  instead of staying frozen on the last FPS sample.
+- `src/scenarios/fractal/Scene.tsx`, `src/scenarios/shadertoy/Scene.tsx` — removed the
+  `console.log('render')` debug leftovers.
+- `docs/ARCHITECTURE.md` — updated scheduler semantics, FPS behaviour, scenario descriptions,
+  stale camera-control weak point, and `src/scenarios/` path.
+- `README.md` — `src/scenarios/` path.
 
 ## Decisions and rationale
 
-- **Two contexts were collapsed into one.** The first implementation used `GlazeContext` for
-  controllers and a separate engine context for the store. It was unnecessary: both values are stable
-  and created by the same provider. The separation now lives in the `GlazeContextValue` type. The
-  original problem was mutable refs inside `GlazeControllers`, not the shared context.
-- **`onRuntimeReady` was removed.** `useEngine()` gives access to the runtime and canvas
-  declaratively. `onMount` and `onBeforeFrame` remain for now.
-- **`useState(() => new ...)` for controllers in scenarios.** A `new Clock()` created in JSX has a
-  new identity on every render; the provider's memo invalidates, `GlazeCanvas`'s effect dependencies
-  change, and the whole engine is torn down and rebuilt (shaders recompiled, clock and uniforms
-  reset). This is not just a perf issue: it loses state.
+- **Pause stops idle frames, not interaction.** The archived v0 decisions said “pause = 0 tick but
+  frames continue” so the Conway brush could paint while paused. Invalidation already covers that:
+  pointer, view, uniform, reset and resize all call `invalidate()`. Idle redraw was pure waste.
+- **`null` clock no longer drives continuous frames.** A frozen clock means no automatic frames;
+  consumers that animate without a clock must invalidate explicitly.
+- **FPS drops to zero by timeout.** `useFps` only received samples on frames, so without new frames
+  it stayed at the last value. The timer makes the readout honest for pauses and on-demand idle.
 
 ## Verification
 
-- `vp check --fix` passes (32 files, no warnings, lint or type errors).
+- `vp check --fix` passes (42 files, no warnings, lint or type errors).
 - `vp build` passes.
+- Scheduler behaviour checked with a throwaway Node script: 0 renders while paused, manual step
+  still renders once, resume delta is 0, on-demand tick deltas keep the tick interval.
 - No automated tests were added, per the prototype policy in `AGENTS.md`.
 
 ## Gotchas for the next agent
 
-- `useEngine()` must be called **under** a `<GlazeProvider>`. `ConwayScenario` renders the provider
-  itself, so the hook lives in `Controls`, not in `ConwayScenario`.
-- The engine is `null` until `GlazeCanvas`'s effect runs. Controls must handle the null case; that is
-  the point of the store.
+- `continuous` now depends on `clock.isRunning`. With a `null` or paused clock, a scenario that
+  wants frames must call `invalidate()` (directly or through a controller/reset).
 - Never create controllers inline in JSX (`clock={new Clock()}`, `view={new View()}`). Use
   `useState(() => ...)` or another stable identity.
+- `useEngine()` must be called under a `<GlazeProvider>`; the engine is `null` until the canvas
+  effect runs.
 - `GlazeCanvas`'s main effect depends on `pipeline`, `uniforms`, `clock`, `view`, `pointer` and the
   store. Any new identity among them rebuilds the engine.
-- `FractalScenario` and `ShadertoyScenario` still create their `View`/adapter inline. They work today
-  because they only re-render on error, but the bug is latent.
+- Hovering the Conway canvas while paused still invalidates on every pointer move, even without a
+  pressed button. The brush output does not change in that case; this is a minor remaining waste.
 
 ## Suggested next steps, in order
 
-1. **Stabilize the remaining scenarios** with the same `useState` pattern: `FractalScenario`'s
-   `View`, `ShadertoyScenario`'s adapter. The user explicitly deferred this ("pas tout de suite").
-2. **Provider optional / local fallbacks.** `useGlaze` still throws without a provider; the docs call
-   this an implementation gap.
-3. **Move frame uniform injection to the core.** `uResolution`, `uView*` and `uPointer*` are still
+1. **Provider optional / local fallbacks.** `useGlaze` still throws without a provider.
+2. **Move frame uniform injection to the core.** `uResolution`, `uView*` and `uPointer*` are still
    applied by `src/react/frameUniforms.ts` before `runtime.render`.
-4. **Unify camera controls.** `FractalScenario` still uses `pan`/`zoom` + `onMount`; `ConwayScenario`
-   uses `CameraControls`. Decide on one style.
-5. **Decide the fate of `onMount` and `onBeforeFrame`.** They are now redundant with `useEngine`.
-6. Shadertoy features (`iMouse`, channels, buffers, `Common`, cubemaps, sound, video).
+3. **Decide the fate of `onMount` and `onBeforeFrame`.** `onMount` is unused by the scenarios;
+   `onBeforeFrame` still updates the Shadertoy frame uniforms.
+4. **Shadertoy features** (`iMouse`, channels, buffers, `Common`, cubemaps, sound, video).
+5. Optional: only invalidate on pointer moves that can change output (hover vs pressed).
 
 ## First commands
 
@@ -110,6 +77,3 @@ git diff
 vp check
 vp build
 ```
-
-Then read `docs/ARCHITECTURE.md` and the "Current weak points" / "Open questions" sections. They
-describe the current shape and what remains open.

@@ -10,6 +10,14 @@ export interface UseFpsOptions {
     readonly smoothing?: number;
 }
 
+const IDLE_TIMEOUT_MIN_MS = 1000;
+const IDLE_TIMEOUT_UPDATE_FACTOR = 4;
+
+/** Au-delà de ce délai sans frame, le moteur est considéré à l'arrêt et le FPS retombe à zéro. */
+function computeIdleTimeoutMs(updateIntervalMs: number): number {
+    return Math.max(IDLE_TIMEOUT_MIN_MS, updateIntervalMs * IDLE_TIMEOUT_UPDATE_FACTOR);
+}
+
 function subscribeFps(
     engine: Engine,
     onSample: (fps: number, timestampMilliseconds: number) => void,
@@ -32,7 +40,8 @@ function smoothFps(previous: number, next: number, smoothing: number): number {
 /**
  * FPS lissé du moteur le plus proche. S'abonne directement aux frames du moteur pour ne pas
  * dépendre de `onBeforeFrame`. La mise à jour React est throttlée pour éviter un re-render à chaque
- * frame.
+ * frame. Sans frame pendant un moment (pause, rendu à la demande inactif), la valeur retombe à zéro
+ * au lieu de rester figée sur la dernière mesure.
  */
 export function useFps(options: UseFpsOptions = {}): number | null {
     const { updateIntervalMs = 250, smoothing = 0.1 } = options;
@@ -49,13 +58,37 @@ export function useFps(options: UseFpsOptions = {}): number | null {
             return;
         }
 
-        return subscribeFps(engine, (nextFps, timestampMilliseconds) => {
+        let idleTimeout: ReturnType<typeof setTimeout> | null = null;
+
+        function clearIdleTimeout(): void {
+            if (idleTimeout !== null) {
+                clearTimeout(idleTimeout);
+                idleTimeout = null;
+            }
+        }
+
+        function scheduleIdleTimeout(): void {
+            clearIdleTimeout();
+            idleTimeout = setTimeout(() => {
+                idleTimeout = null;
+                fpsRef.current = 0;
+                setFps(0);
+            }, computeIdleTimeoutMs(updateIntervalMs));
+        }
+
+        const unsubscribe = subscribeFps(engine, (nextFps, timestampMilliseconds) => {
             fpsRef.current = smoothFps(fpsRef.current, nextFps, smoothing);
             if (timestampMilliseconds - lastUpdateRef.current >= updateIntervalMs) {
                 lastUpdateRef.current = timestampMilliseconds;
                 setFps(Math.round(fpsRef.current));
             }
+            scheduleIdleTimeout();
         });
+
+        return () => {
+            clearIdleTimeout();
+            unsubscribe();
+        };
     }, [engine, smoothing, updateIntervalMs]);
 
     return fps;

@@ -53,6 +53,11 @@ export class Clock {
         return this.speedValue;
     }
 
+    /** Vrai quand le temps avance réellement : ni en pause, ni à vitesse nulle. */
+    get isRunning(): boolean {
+        return !this.pausedValue && this.speedValue > 0;
+    }
+
     get tickIntervalSeconds(): number {
         return this.tickIntervalValue;
     }

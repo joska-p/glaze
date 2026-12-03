@@ -31,7 +31,7 @@ the workspace. `pnpm knip` finds unused files, exports and dependencies.
 - `src/core/` — React-free core: clock and frame scheduler, pipeline runtime, 2D view, pointer,
   input manager, Shadertoy adapter.
 - `src/react/` — thin React facade: provider, canvas, camera controls, hooks.
-- `src/scenario/` — reference experiments: Shadertoy viewer, cellular automaton, Mandelbrot fractal.
+- `src/scenarios/` — reference experiments: Shadertoy viewer, cellular automaton, Mandelbrot fractal.
 
 ## Docs
 
