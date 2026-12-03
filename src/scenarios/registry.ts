@@ -15,7 +15,7 @@ export const DEFAULT_SCENARIO_ENTRY = {
             default: m.Scenario,
         })),
     ),
-};
+} as const satisfies ScenarioEntryDefinition;
 
 const SCENARIO_ENTRIES = [
     DEFAULT_SCENARIO_ENTRY,
@@ -33,6 +33,15 @@ const SCENARIO_ENTRIES = [
         label: 'shadertoy',
         Scenario: lazy(() =>
             import('./shadertoy/Scenario').then((m) => ({
+                default: m.Scenario,
+            })),
+        ),
+    },
+    {
+        id: 'speedlab',
+        label: 'speed lab',
+        Scenario: lazy(() =>
+            import('./speedlab/Scenario').then((m) => ({
                 default: m.Scenario,
             })),
         ),

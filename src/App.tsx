@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { DEFAULT_SCENARIO_ENTRY, getScenarioEntry, scenarioOptions } from './scenarios/registry';
 
 export function App() {
-    const [id, setId] = useState(DEFAULT_SCENARIO_ENTRY.id);
+    const [id, setId] = useState<string>(DEFAULT_SCENARIO_ENTRY.id);
     const { Scenario } = getScenarioEntry(id) ?? DEFAULT_SCENARIO_ENTRY;
 
     function handleSelect(e: React.ChangeEvent<HTMLSelectElement, HTMLSelectElement>) {

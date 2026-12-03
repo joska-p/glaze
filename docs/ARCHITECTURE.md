@@ -108,6 +108,10 @@ One package, with these folder boundaries:
   invalidates; pan/zoom through `CameraControls`.
 - `ShadertoyScenario` — default `mainImage` shader through the adapter, with clock pause and reset.
   Pausing stops idle frames and freezes `iTime`.
+- `SpeedLabScenario` — reference lab for the two time knobs. A tick pass increments a counter
+  texture, a frame pass pulses from the clock time, and a wall-clock ring gives the real-time
+  reference. Controls: pause, step, tick interval, speed, plus an optional smooth cadence (a local
+  animation frame loop invalidating the scheduler on every frame).
 
 ## Frame flow
 

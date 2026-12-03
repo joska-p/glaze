@@ -12,7 +12,8 @@ simulations and visual tools. There is no external audience or public deployment
 
 glaze is the GPU rendering layer for that lab. Success means the environment disappears: experiments
 load fast, switching ideas is instant, and the code stays understandable. The reference experiments
-are a Shadertoy viewer, a cellular automaton and a Mandelbrot fractal.
+are a Shadertoy viewer, a cellular automaton, a Mandelbrot fractal and a speed lab used to observe
+the scheduler behaviour.
 
 ## Run
 
@@ -31,7 +32,8 @@ the workspace. `pnpm knip` finds unused files, exports and dependencies.
 - `src/core/` — React-free core: clock and frame scheduler, pipeline runtime, 2D view, pointer,
   input manager, Shadertoy adapter.
 - `src/react/` — thin React facade: provider, canvas, camera controls, hooks.
-- `src/scenarios/` — reference experiments: Shadertoy viewer, cellular automaton, Mandelbrot fractal.
+- `src/scenarios/` — reference experiments: Shadertoy viewer, cellular automaton, Mandelbrot fractal,
+  speed lab.
 
 ## Docs
 
