@@ -1,6 +1,7 @@
 import type { InputManager } from '../input/InputManager.ts';
 import type { PipelineRuntime } from '../pipeline/PipelineRuntime.ts';
 import type { FrameScheduler } from '../time/FrameScheduler.ts';
+import type { FrameInfo } from '../time/types.ts';
 
 /**
  * Ce qu'un canvas monté possède réellement : son élément DOM, le gestionnaire d'entrées, le runtime
@@ -12,6 +13,7 @@ export interface Engine {
     readonly inputManager: InputManager;
     readonly runtime: PipelineRuntime;
     readonly scheduler: FrameScheduler;
+    readonly subscribeFrame: (listener: (frame: FrameInfo) => void) => () => void;
 }
 
 /**

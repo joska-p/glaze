@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { InputManager } from '../core/input/InputManager.ts';
 import { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import { FrameScheduler } from '../core/time/FrameScheduler.ts';
+import type { FrameInfo } from '../core/time/types.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
 import { applyFrameUniforms } from './frameUniforms.ts';
@@ -84,6 +85,14 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         let runtime: PipelineRuntime | null = null;
         let scheduler: FrameScheduler | null = null;
 
+        const frameListeners = new Set<(frame: FrameInfo) => void>();
+        const subscribeFrame = (listener: (frame: FrameInfo) => void) => {
+            frameListeners.add(listener);
+            return () => {
+                frameListeners.delete(listener);
+            };
+        };
+
         try {
             runtime = new PipelineRuntime({
                 gl,
@@ -114,6 +123,9 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
                     });
                     runtime.render(frame.ticksDue);
                     pointer?.endFrame();
+                    for (const listener of frameListeners) {
+                        listener(frame);
+                    }
                 },
             });
         } catch (error) {
@@ -130,7 +142,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
 
         schedulerRef.current = scheduler;
 
-        engineStore.publish({ canvas, inputManager, runtime, scheduler });
+        engineStore.publish({ canvas, inputManager, runtime, scheduler, subscribeFrame });
 
         const unsubscribeView = view?.subscribe(() => {
             scheduler?.invalidate();

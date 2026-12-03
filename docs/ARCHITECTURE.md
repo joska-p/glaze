@@ -60,8 +60,8 @@ One package, with these folder boundaries:
 
 ### `core/engine`
 
-- `Engine` is what a mounted canvas owns: its element, `InputManager`, `PipelineRuntime` and
-  `FrameScheduler`.
+- `Engine` is what a mounted canvas owns: its element, `InputManager`, `PipelineRuntime`,
+  `FrameScheduler`, and a `subscribeFrame` hook for frame observation.
 - `EngineStore` is a small observable slot. The canvas publishes its engine on mount and clears it
   on unmount; consumers subscribe. `get` and `subscribe` have stable identities so React can read
   the store with `useSyncExternalStore`.
@@ -83,7 +83,9 @@ One package, with these folder boundaries:
   resizes, publishes the engine in the store and cleans up.
 - `CameraControls` reads the published engine through `useEngine` and wires pan and zoom on its
   `InputManager`. It no longer depends on mount or effect order.
-- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`, `useEngine`.
+- `Fps` and `useFps` provide a throttled, smoothed FPS readout for debugging, subscribed through
+  the engine rather than `onBeforeFrame`.
+- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`, `useEngine`, `useFps`.
 
 ### Current weak points
 

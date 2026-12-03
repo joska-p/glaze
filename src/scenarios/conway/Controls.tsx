@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Fps } from '../../react/Fps.tsx';
 import { useClock, useEngine } from '../../react/hooks.ts';
 
 export function Controls() {
@@ -40,6 +41,7 @@ export function Controls() {
             <button type="button" onClick={handleReset}>
                 Reset
             </button>
+            <Fps style={{ alignSelf: 'center', opacity: 0.85 }} />
         </div>
     );
 }

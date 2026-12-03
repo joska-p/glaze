@@ -1,3 +1,4 @@
+import { Fps } from '../../react/Fps.tsx';
 import { useView } from '../../react/hooks.ts';
 
 export function Controls() {
@@ -28,6 +29,7 @@ export function Controls() {
                 Réinitialiser la vue
             </button>
             <span style={{ opacity: 0.8 }}>Molette : zoom · Bouton du milieu : déplacer</span>
+            <Fps style={{ alignSelf: 'center', opacity: 0.85 }} />
         </div>
     );
 }
