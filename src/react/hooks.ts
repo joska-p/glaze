@@ -1,8 +1,8 @@
 import { useContext, useSyncExternalStore } from 'react';
 
+import type { Engine, EngineStore } from '../core/engine/EngineStore.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
 import type { Pointer } from '../core/pointer/Pointer.ts';
-import type { GlazeSurface, SurfaceRegistry } from '../core/surface/SurfaceRegistry.ts';
 import type { Clock } from '../core/time/Clock.ts';
 import type { View } from '../core/view/View.ts';
 import { GlazeContext } from './GlazeContext.ts';
@@ -50,18 +50,18 @@ export function useUniforms(): Uniforms {
 }
 
 /**
- * Registre de la surface du canvas. Réservé à la façade : le consommateur passe par `useSurface`,
- * qui attend que la surface existe.
+ * Store du moteur du canvas. Réservé à la façade : le consommateur passe par `useEngine`, qui
+ * attend que le moteur existe.
  */
-export function useSurfaceRegistry(): SurfaceRegistry {
-    return useGlazeContext().surfaceRegistry;
+export function useEngineStore(): EngineStore {
+    return useGlazeContext().engineStore;
 }
 
 /**
- * Surface GPU du <GlazeCanvas> le plus proche, ou `null` avant son montage. Le composant est
- * re-rendu quand la surface apparaît ou disparaît, donc il n'a pas à deviner l'ordre de montage.
+ * Moteur du <GlazeCanvas> le plus proche, ou `null` avant son montage. Le composant est re-rendu
+ * quand le moteur apparaît ou disparaît, donc il n'a pas à deviner l'ordre de montage.
  */
-export function useSurface(): GlazeSurface | null {
-    const registry = useSurfaceRegistry();
-    return useSyncExternalStore(registry.subscribe, registry.get, registry.get);
+export function useEngine(): Engine | null {
+    const store = useEngineStore();
+    return useSyncExternalStore(store.subscribe, store.get, store.get);
 }

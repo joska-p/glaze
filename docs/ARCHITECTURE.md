@@ -58,13 +58,13 @@ One package, with these folder boundaries:
   `pointermove`, `pointerup`, `pointercancel`, `pointerleave`) and dispatches to named subscribers.
 - It is used by the canvas for the pointer and by `CameraControls` for pan/zoom.
 
-### `core/surface`
+### `core/engine`
 
-- `GlazeSurface` is what a canvas owns: its element, `InputManager`, `PipelineRuntime` and
+- `Engine` is what a mounted canvas owns: its element, `InputManager`, `PipelineRuntime` and
   `FrameScheduler`.
-- `SurfaceRegistry` is a small observable. The canvas publishes its surface on mount and clears it on
-  unmount; consumers subscribe. `get` and `subscribe` have stable identities so React can read the
-  registry with `useSyncExternalStore`.
+- `EngineStore` is a small observable slot. The canvas publishes its engine on mount and clears it
+  on unmount; consumers subscribe. `get` and `subscribe` have stable identities so React can read
+  the store with `useSyncExternalStore`.
 
 ### `core/shadertoy`
 
@@ -76,14 +76,14 @@ One package, with these folder boundaries:
 ## React facade
 
 - `GlazeProvider` creates default `View`, `Pointer`, `Clock` and `Uniforms`, accepts overrides,
-  accepts `null` to disable a controller, and exposes them together with an empty
-  `SurfaceRegistry` through a single `GlazeContext` value.
-- `GlazeCanvas` reads the context, owns the GPU surface, creates the WebGL2 context, `InputManager`,
+  accepts `null` to disable a controller, and exposes them together with an empty `EngineStore`
+  through a single `GlazeContext` value.
+- `GlazeCanvas` reads the context, owns the engine, creates the WebGL2 context, `InputManager`,
   `PipelineRuntime` and `FrameScheduler`, wires pointer events, injects frame uniforms, observes
-  resizes, publishes the surface in the registry and cleans up.
-- `CameraControls` reads the published surface through `useSurface` and wires pan and zoom on its
+  resizes, publishes the engine in the store and cleans up.
+- `CameraControls` reads the published engine through `useEngine` and wires pan and zoom on its
   `InputManager`. It no longer depends on mount or effect order.
-- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`, `useSurface`.
+- Hooks: `useGlaze`, `useView`, `usePointer`, `useClock`, `useUniforms`, `useEngine`.
 
 ### Current weak points
 
@@ -92,7 +92,7 @@ One package, with these folder boundaries:
 - **Two camera-control styles coexist.** `FractalScenario` uses `pan`/`zoom` through `onMount`;
   `ConwayScenario` uses `CameraControls`.
 - **Escape hatches.** `GlazeCanvas` still exposes `onMount` and `onBeforeFrame`. Their long-term role
-  is unclear now that `useSurface` gives access to the canvas and runtime.
+  is unclear now that `useEngine` gives access to the canvas and runtime.
 - **Frame uniform policy in React.** `uResolution`, `uView*` and `uPointer*` are injected by the
   facade. It is not obvious that this belongs in React rather than in the core runtime.
 
@@ -107,7 +107,7 @@ One package, with these folder boundaries:
 ## Frame flow
 
 1. `GlazeCanvas` creates the WebGL context, `InputManager`, `PipelineRuntime` (which compiles the
-   description) and `FrameScheduler`, then publishes the surface in the registry.
+   description) and `FrameScheduler`, then publishes the engine in the store.
 2. `FrameScheduler.start()` schedules an animation frame.
 3. On each tick of the animation frame, the clock returns the ticks due. The scheduler renders if
    the mode is continuous, if it was invalidated, or if ticks are due.
@@ -121,8 +121,8 @@ One package, with these folder boundaries:
 - Who creates controllers, and who owns their lifecycle? How do we keep identities stable without
   forcing a provider?
 - Should frame uniform injection live in the core runtime?
-- Do we still need `onMount` and `onBeforeFrame` now that `useSurface` exposes the canvas and runtime?
+- Do we still need `onMount` and `onBeforeFrame` now that `useEngine` exposes the canvas and runtime?
 - Is multi-canvas a goal, or explicitly out of scope? If so, how does one provider choose between
-  several surfaces?
+  several engines?
 - When do we add `iMouse`, Shadertoy channels/buffers/`Common`, cubemaps, sound or video?
 - Does object manipulation or hit-testing belong in the core, or in an experiment?

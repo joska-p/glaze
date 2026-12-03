@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import type { EngineStore } from '../core/engine/EngineStore.ts';
 import type { PipelineDescription } from '../core/pipeline/types.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
 import type { Pointer } from '../core/pointer/Pointer.ts';
-import type { SurfaceRegistry } from '../core/surface/SurfaceRegistry.ts';
 import type { Clock } from '../core/time/Clock.ts';
 import type { FrameInfo, FrameMode } from '../core/time/types.ts';
 import type { View } from '../core/view/View.ts';
@@ -28,12 +28,12 @@ export interface GlazeControllers {
 }
 
 /**
- * Valeur unique du contexte : les contrôleurs partagés et le registre où le canvas publie sa
- * surface. Les deux champs restent distincts même s'ils transitent ensemble.
+ * Valeur unique du contexte : les contrôleurs partagés et le store où le canvas publie son moteur.
+ * Les deux champs restent distincts même s'ils transitent ensemble.
  */
 export interface GlazeContextValue {
     readonly controllers: GlazeControllers;
-    readonly surfaceRegistry: SurfaceRegistry;
+    readonly engineStore: EngineStore;
 }
 
 /**

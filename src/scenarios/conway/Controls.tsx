@@ -1,18 +1,18 @@
 import { useState } from 'react';
 
-import { useClock, useSurface } from '../../react/hooks.ts';
+import { useClock, useEngine } from '../../react/hooks.ts';
 
 export function Controls() {
     const [paused, setPaused] = useState(false);
     const clock = useClock();
-    const surface = useSurface();
+    const engine = useEngine();
 
     function handleTogglePause(): void {
         setPaused(clock.togglePause());
     }
 
     function handleReset(): void {
-        surface?.runtime.reset();
+        engine?.runtime.reset();
     }
 
     return (

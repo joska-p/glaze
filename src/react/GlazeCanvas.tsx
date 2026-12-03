@@ -6,7 +6,7 @@ import { FrameScheduler } from '../core/time/FrameScheduler.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
 import { applyFrameUniforms } from './frameUniforms.ts';
-import { useGlaze, useSurfaceRegistry } from './hooks.ts';
+import { useEngineStore, useGlaze } from './hooks.ts';
 import type { GlazeCanvasProps } from './types.ts';
 import { useLatest } from './useLatest.ts';
 
@@ -37,9 +37,9 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
 
 /**
  * Façade React fine au-dessus de PipelineRuntime et FrameScheduler. Les contrôleurs viennent du
- * <GlazeProvider> ; le canvas possède la surface GPU et la publie dans le registre du provider, que
- * les contrôles lisent via `useSurface`. Toute valeur qui change à chaque frame reste hors de
- * l'état React.
+ * <GlazeProvider> ; le canvas possède son moteur et le publie dans le store du provider, que les
+ * contrôles lisent via `useEngine`. Toute valeur qui change à chaque frame reste hors de l'état
+ * React.
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
     const {
@@ -52,7 +52,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         style,
     } = props;
     const { clock, uniforms, view, pointer } = useGlaze();
-    const surfaceRegistry = useSurfaceRegistry();
+    const engineStore = useEngineStore();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const schedulerRef = useRef<FrameScheduler | null>(null);
@@ -130,7 +130,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
 
         schedulerRef.current = scheduler;
 
-        surfaceRegistry.set({ canvas, inputManager, runtime, scheduler });
+        engineStore.publish({ canvas, inputManager, runtime, scheduler });
 
         const unsubscribeView = view?.subscribe(() => {
             scheduler?.invalidate();
@@ -176,7 +176,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         const cleanupMount = onMountRef.current?.(canvas);
 
         return () => {
-            surfaceRegistry.set(null);
+            engineStore.clear();
             if (typeof cleanupMount === 'function') {
                 cleanupMount();
             }
@@ -189,7 +189,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [pipeline, uniforms, clock, view, pointer, surfaceRegistry]);
+    }, [pipeline, uniforms, clock, view, pointer, engineStore]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }
