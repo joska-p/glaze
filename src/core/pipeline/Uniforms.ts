@@ -25,19 +25,6 @@ export class Uniforms {
         }
     }
 
-    setMany(entries: Record<string, UniformValue>, options?: { notify?: boolean }): void {
-        const pairs = Object.entries(entries);
-        if (pairs.length === 0) {
-            return;
-        }
-        for (const [name, value] of pairs) {
-            this.values.set(name, value);
-        }
-        if (options?.notify ?? true) {
-            this.notifyListeners();
-        }
-    }
-
     entries(): IterableIterator<[string, UniformValue]> {
         return this.values.entries();
     }

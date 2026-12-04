@@ -1,7 +1,7 @@
 # Uniform injection — execution plan
 
-**Status:** Phase 0 complete; decisions A–D arbitrated on 2026-12-04. Ready for Phase 1 on
-go-ahead.
+**Status:** Phases 1 and 2 implemented on 2026-12-04. `vp check`, `pnpm knip` and `pnpm build`
+pass. Browser smoke tests remain to be confirmed by hand.
 **Audience:** implementation agents working one session at a time
 **Scope:** refactor the uniform injection path; no new rendering features.
 
@@ -295,11 +295,15 @@ Comment cleanup is out of scope.
 ## Progress
 
 - [x] Phase 0 — Analysis report written; decisions recorded; awaiting validation
-- [ ] Phase 1.1 — Core plumbing
-- [ ] Phase 1.2 — Facade switch
-- [ ] Phase 1.3 — Experiment migration
-- [ ] Phase 1 — Completion checks
-- [ ] Phase 2 — Guard and docs
+- [x] Phase 1.1 — Core plumbing
+- [x] Phase 1.2 — Facade switch
+- [x] Phase 1.3 — Experiment migration
+- [x] Phase 1 — Completion checks (`vp check`, `pnpm knip`, `pnpm build`)
+- [x] Phase 2 — Guard and docs
+
+Session 2026-12-04: Phases 1 and 2 are implemented. The four scenarios were not smoke-tested in a
+browser (none available in this environment); Conway, Fractal, Shadertoy and SpeedLab still need a
+manual visual check, including the Shadertoy first frame and the SpeedLab readout.
 
 ## Decision log
 

@@ -1,8 +1,8 @@
-import { useRef, useState, useEffect } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
+import type { FrameContext } from '../../core/engine/types.ts';
 import type { PipelineDescription } from '../../core/pipeline/types.ts';
 import { GlazeCanvas } from '../../react/GlazeCanvas.tsx';
-import { useEngine } from '../../react/hooks.ts';
 
 // The counter lives in a single RGBA8 texel: its red channel holds the tick count modulo 256.
 const COUNTER_INIT_FRAGMENT_SHADER = `#version 300 es
@@ -126,37 +126,25 @@ const SPEED_LAB_PIPELINE: PipelineDescription = {
 export function Scene() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const realTimeOriginRef = useRef<number | null>(null);
-    const engine = useEngine();
 
-    // Injecte les uniforms de frame à chaque frame : le temps simulé, la référence mur et un
-    // flash qui marque quand des ticks ont tourné. L'abonnement s'ouvre dès que le moteur est
-    // publié par le canvas.
-    useEffect(() => {
-        if (!engine) {
-            return;
-        }
-        return engine.subscribeFrame((frame) => {
-            // La référence mur démarre sur la première frame, comme le temps écoulé de l'horloge,
-            // pour que les deux impulsions coïncident quand la vitesse vaut 1.
-            const origin = realTimeOriginRef.current ?? frame.timestampMilliseconds;
-            realTimeOriginRef.current = origin;
+    // The wall-clock reference starts on the first frame, like the clock's elapsed time, so both
+    // pulses coincide at speed 1. `uTime` comes from the standard environment.
+    const frameUniforms = useCallback((context: FrameContext) => {
+        const origin = realTimeOriginRef.current ?? context.timestampMilliseconds;
+        realTimeOriginRef.current = origin;
 
-            engine.uniforms.setMany(
-                {
-                    uTime: frame.elapsedSeconds,
-                    uRealElapsed: (frame.timestampMilliseconds - origin) / 1000,
-                    // 1 quand des ticks ont tourné cette frame, 0 sinon. Marque la cadence de simulation.
-                    uTickFlash: frame.ticksDue > 0 ? 1.0 : 0.0,
-                },
-                { notify: false },
-            );
-        });
-    }, [engine]);
+        return {
+            uRealElapsed: (context.timestampMilliseconds - origin) / 1000,
+            // 1 when at least one tick ran this frame, 0 otherwise. Marks the simulation cadence.
+            uTickFlash: context.ticksDue > 0 ? 1.0 : 0.0,
+        };
+    }, []);
 
     return (
         <>
             <GlazeCanvas
                 pipeline={SPEED_LAB_PIPELINE}
+                frameUniforms={frameUniforms}
                 onError={(error) => setErrorMessage(error.message)}
                 style={{ display: 'block', width: '100%', height: '100%' }}
             />

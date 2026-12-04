@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 
+import { createFrameEnvironment } from '../core/engine/frameUniforms.ts';
+import type { FrameContext } from '../core/engine/types.ts';
 import { InputManager } from '../core/input/InputManager.ts';
 import { PipelineRuntime } from '../core/pipeline/PipelineRuntime.ts';
 import { FrameScheduler } from '../core/time/FrameScheduler.ts';
 import type { FrameInfo } from '../core/time/types.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
-import { applyFrameUniforms } from './frameUniforms.ts';
 import { useEngineStore, useGlazeControllers } from './hooks.ts';
 import type { GlazeCanvasProps } from './types.ts';
 import { useLatest } from './useLatest.ts';
@@ -43,13 +44,14 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
  * React.
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
-    const { pipeline, onError, className, style } = props;
+    const { pipeline, frameUniforms, onError, className, style } = props;
     const { clock, uniforms, view, pointer } = useGlazeControllers();
     const engineStore = useEngineStore();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const schedulerRef = useRef<FrameScheduler | null>(null);
     const onErrorRef = useLatest(onError);
+    const frameUniformsRef = useLatest(frameUniforms);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -92,14 +94,32 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
                     if (!runtime) {
                         return;
                     }
-                    applyFrameUniforms({
-                        uniforms,
+                    const context: FrameContext = {
+                        ...frame,
                         width: canvas.width,
                         height: canvas.height,
-                        view,
-                        pointer,
-                    });
-                    runtime.render(frame.ticksDue);
+                        view: view
+                            ? { center: { x: view.center.x, y: view.center.y }, zoom: view.zoom }
+                            : null,
+                        pointer: pointer
+                            ? {
+                                  position: {
+                                      x: pointer.position.x,
+                                      y: pointer.position.y,
+                                  },
+                                  previousPosition: {
+                                      x: pointer.previousPosition.x,
+                                      y: pointer.previousPosition.y,
+                                  },
+                                  pressed: pointer.pressed,
+                              }
+                            : null,
+                    };
+                    const environment = {
+                        ...createFrameEnvironment(context),
+                        ...frameUniformsRef.current?.(context),
+                    };
+                    runtime.render(frame.ticksDue, environment);
                     pointer?.endFrame();
                     for (const listener of frameListeners) {
                         listener(frame);
@@ -175,7 +195,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [pipeline, uniforms, clock, view, pointer, engineStore, onErrorRef]);
+    }, [pipeline, uniforms, clock, view, pointer, engineStore, onErrorRef, frameUniformsRef]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }

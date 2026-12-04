@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
-import type { ShadertoyAdapter, ShadertoyFrameInput } from '../../core/shadertoy/types.ts';
+import type { ShadertoyAdapter } from '../../core/shadertoy/types.ts';
 import { GlazeCanvas } from '../../react/GlazeCanvas.tsx';
-import { useEngine } from '../../react/hooks.ts';
 
 export const DEFAULT_FRAGMENT_SHADER = `
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -18,30 +17,12 @@ interface SceneProps {
 
 export function Scene({ adapter }: SceneProps) {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const engine = useEngine();
-
-    // L'adapter Shadertoy écrit iTime / iTimeDelta / iFrame / iDate dans ses uniforms à chaque
-    // frame. L'abonnement s'ouvre dès que le moteur est publié par le canvas.
-    useEffect(() => {
-        if (!engine) {
-            return;
-        }
-        return engine.subscribeFrame((frame) => {
-            const input: ShadertoyFrameInput = {
-                width: engine.canvas.width,
-                height: engine.canvas.height,
-                elapsedSeconds: frame.elapsedSeconds,
-                deltaSeconds: frame.deltaSeconds,
-                frameIndex: frame.frameIndex,
-            };
-            adapter.updateFrame(input);
-        });
-    }, [engine, adapter]);
 
     return (
         <>
             <GlazeCanvas
                 pipeline={adapter.description}
+                frameUniforms={adapter.frameUniforms}
                 onError={(error) => setErrorMessage(error.message)}
                 style={{ display: 'block', width: '100%', height: '100%' }}
             />

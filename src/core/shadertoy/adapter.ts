@@ -1,6 +1,6 @@
-import type { PipelineDescription } from '../pipeline/types.ts';
-import { Uniforms } from '../pipeline/Uniforms.ts';
-import type { ShadertoyAdapter, ShadertoyAdapterOptions, ShadertoyFrameInput } from './types.ts';
+import type { FrameContext } from '../engine/types.ts';
+import type { PipelineDescription, UniformValue } from '../pipeline/types.ts';
+import type { ShadertoyAdapter, ShadertoyAdapterOptions } from './types.ts';
 
 const FRAME_RATE_WINDOW_SECONDS = 0.5;
 const INITIAL_FRAME_RATE = 60;
@@ -43,7 +43,6 @@ function computeDateVector(now: Date): readonly [number, number, number, number]
  * description de pipeline glaze.
  */
 export function createShadertoyAdapter(options: ShadertoyAdapterOptions): ShadertoyAdapter {
-    const uniforms = options.uniforms ?? new Uniforms();
     const passId = options.passId ?? 'shadertoy-main';
 
     let accumulatedWindowSeconds = 0;
@@ -77,20 +76,17 @@ export function createShadertoyAdapter(options: ShadertoyAdapterOptions): Shader
         return currentFrameRate;
     }
 
-    function updateFrame(input: ShadertoyFrameInput): void {
-        const frameRate = updateFrameRate(input.deltaSeconds);
+    function frameUniforms(context: FrameContext): Record<string, UniformValue> {
+        const frameRate = updateFrameRate(context.deltaSeconds);
 
-        uniforms.setMany(
-            {
-                iResolution: [input.width, input.height, 1],
-                iTime: input.elapsedSeconds,
-                iTimeDelta: input.deltaSeconds,
-                iFrameRate: frameRate,
-                iFrame: input.frameIndex,
-                iDate: computeDateVector(input.now ?? new Date()),
-            },
-            { notify: false },
-        );
+        return {
+            iResolution: [context.width, context.height, 1],
+            iTime: context.elapsedSeconds,
+            iTimeDelta: context.deltaSeconds,
+            iFrameRate: frameRate,
+            iFrame: context.frameIndex,
+            iDate: computeDateVector(new Date()),
+        };
     }
 
     function reset(): void {
@@ -101,8 +97,7 @@ export function createShadertoyAdapter(options: ShadertoyAdapterOptions): Shader
 
     return {
         description,
-        uniforms,
-        updateFrame,
+        frameUniforms,
         reset,
     };
 }

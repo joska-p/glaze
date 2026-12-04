@@ -187,10 +187,21 @@ export class CompiledPassProgram {
         this.activeUniforms = collectActiveUniforms(gl, this.program);
     }
 
-    draw(uniforms: Uniforms, samplerBindings: readonly SamplerBinding[]): void {
+    draw(
+        uniforms: Uniforms,
+        environment: Record<string, UniformValue>,
+        samplerBindings: readonly SamplerBinding[],
+    ): void {
         this.gl.useProgram(this.program);
 
         for (const [name, value] of uniforms.entries()) {
+            const target = this.activeUniforms.get(name);
+            if (target) {
+                uploadUniformValue(this.gl, target, value);
+            }
+        }
+
+        for (const [name, value] of Object.entries(environment)) {
             const target = this.activeUniforms.get(name);
             if (target) {
                 uploadUniformValue(this.gl, target, value);

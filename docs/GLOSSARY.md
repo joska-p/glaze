@@ -31,6 +31,9 @@ and free of implementation details.
 | **Front / back buffer**   | The two textures of a ping-pong resource.                                                                |
 | **Brush pass**            | Experiment-written pass that injects pointer data into a state texture.                                  |
 | **Uniform**               | Value passed to a shader.                                                                                |
+| **Experiment uniform**    | Observable experiment parameter stored in `Uniforms`; changing it invalidates the frame.                 |
+| **Frame environment**     | Per-render uniform values (resolution, time, frame index, view, pointer) built from the frame context;   |
+|                           | not stored and never notifies.                                                                           |
 | **Binding**               | Explicit link between a sampler uniform and a resource read by a pass.                                   |
 | **Texture unit**          | Numbered GPU slot where a texture is bound during a draw.                                                |
 | **Control**               | Parameter descriptor (type, bounds, default) that a UI can render.                                       |

@@ -8,6 +8,7 @@ import type {
     PassTarget,
     PipelineRuntimeOptions,
     ResourceDescription,
+    UniformValue,
 } from './types.ts';
 import { Uniforms } from './Uniforms.ts';
 import { assertValidPipelineDescription } from './validateDescription.ts';
@@ -77,19 +78,28 @@ export class PipelineRuntime {
         this.onInvalidate?.();
     }
 
-    render(ticksDue: number): void {
+    render(ticksDue: number, environment: Record<string, UniformValue> = {}): void {
         if (this.disposed) {
             throw new Error('PipelineRuntime a été libéré et ne peut plus effectuer de rendu.');
+        }
+
+        for (const name of Object.keys(environment)) {
+            if (this.uniforms.get(name) !== undefined) {
+                throw new Error(
+                    `Uniform "${name}" is both in the Uniforms store and in the frame environment. ` +
+                        'Frame values must come from frameUniforms, not from Uniforms.',
+                );
+            }
         }
 
         this.gl.bindVertexArray(this.vertexArray);
 
         if (this.needsInit) {
-            this.executeInitPasses();
+            this.executeInitPasses(environment);
             this.needsInit = false;
         }
 
-        this.executeFrameAndTickPasses(ticksDue);
+        this.executeFrameAndTickPasses(ticksDue, environment);
 
         this.gl.bindVertexArray(null);
         this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
@@ -123,32 +133,35 @@ export class PipelineRuntime {
         }
     }
 
-    private executeInitPasses(): void {
+    private executeInitPasses(environment: Record<string, UniformValue>): void {
         for (const pass of this.passes) {
             if (pass.cadence === 'init') {
-                this.executePass(pass);
+                this.executePass(pass, environment);
             }
         }
     }
 
-    private executeFrameAndTickPasses(ticksDue: number): void {
+    private executeFrameAndTickPasses(
+        ticksDue: number,
+        environment: Record<string, UniformValue>,
+    ): void {
         for (const pass of this.passes) {
             if (pass.cadence === 'frame') {
-                this.executePass(pass);
+                this.executePass(pass, environment);
             } else if (pass.cadence === 'tick') {
                 for (let tick = 0; tick < ticksDue; tick += 1) {
-                    this.executePass(pass);
+                    this.executePass(pass, environment);
                 }
             }
         }
     }
 
-    private executePass(pass: CompiledPass): void {
+    private executePass(pass: CompiledPass, environment: Record<string, UniformValue>): void {
         const feedback = this.passReadsItsTarget(pass);
 
         this.bindTarget(pass.target, feedback);
         this.bindReadTextures(pass.reads);
-        pass.program.draw(this.uniforms, pass.samplerBindings);
+        pass.program.draw(this.uniforms, environment, pass.samplerBindings);
         this.swapFeedback(pass.target, feedback);
     }
 

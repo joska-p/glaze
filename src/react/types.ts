@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import type { EngineStore } from '../core/engine/EngineStore.ts';
-import type { PipelineDescription } from '../core/pipeline/types.ts';
+import type { FrameContext } from '../core/engine/types.ts';
+import type { PipelineDescription, UniformValue } from '../core/pipeline/types.ts';
 import type { Uniforms } from '../core/pipeline/Uniforms.ts';
 import type { Pointer } from '../core/pointer/Pointer.ts';
 import type { Clock } from '../core/time/Clock.ts';
@@ -44,6 +45,11 @@ export interface GlazeProviderProps {
 
 export interface GlazeCanvasProps {
     readonly pipeline: PipelineDescription;
+    /**
+     * Computes experiment-specific frame uniforms from the current context. Called once per
+     * rendered frame, before the render; its result is merged over the standard environment.
+     */
+    readonly frameUniforms?: (context: FrameContext) => Record<string, UniformValue>;
     readonly onError?: (error: Error) => void;
     readonly className?: string;
     readonly style?: CSSProperties;
