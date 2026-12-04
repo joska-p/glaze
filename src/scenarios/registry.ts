@@ -46,6 +46,15 @@ const SCENARIO_ENTRIES = [
             })),
         ),
     },
+    {
+        id: 'post-process',
+        label: 'post process',
+        Scenario: lazy(() =>
+            import('./post-process/Scenario').then((m) => ({
+                default: m.Scenario,
+            })),
+        ),
+    },
 ] as const satisfies readonly ScenarioEntryDefinition[];
 
 export type ScenarioEntry = (typeof SCENARIO_ENTRIES)[number];
