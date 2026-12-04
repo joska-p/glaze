@@ -96,9 +96,6 @@ One package, with these folder boundaries:
 
 - **Provider is currently required.** `useGlaze` throws without a provider, although the previous
   docs described local fallbacks. This is an implementation gap, not a settled design.
-- **Escape hatches.** `GlazeCanvas` still exposes `onMount` and `onBeforeFrame`. Their long-term role
-  is unclear now that `useEngine` gives access to the canvas and runtime. `onBeforeFrame` still
-  updates the Shadertoy frame uniforms; `onMount` is unused by the scenarios.
 - **Frame uniform policy in React.** `uResolution`, `uView*` and `uPointer*` are injected by the
   facade. It is not obvious that this belongs in React rather than in the core runtime.
 

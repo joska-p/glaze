@@ -38,10 +38,10 @@ function smoothFps(previous: number, next: number, smoothing: number): number {
 }
 
 /**
- * FPS lissé du moteur le plus proche. S'abonne directement aux frames du moteur pour ne pas
- * dépendre de `onBeforeFrame`. La mise à jour React est throttlée pour éviter un re-render à chaque
- * frame. Sans frame pendant un moment (pause, rendu à la demande inactif), la valeur retombe à zéro
- * au lieu de rester figée sur la dernière mesure.
+ * FPS lissé du moteur le plus proche. S'abonne directement aux frames du moteur. La mise à jour
+ * React est throttlée pour éviter un re-render à chaque frame. Sans frame pendant un moment (pause,
+ * rendu à la demande inactif), la valeur retombe à zéro au lieu de rester figée sur la dernière
+ * mesure.
  */
 export function useFps(options: UseFpsOptions = {}): number | null {
     const { updateIntervalMs = 250, smoothing = 0.1 } = options;

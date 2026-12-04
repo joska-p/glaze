@@ -1,17 +1,19 @@
 import type { InputManager } from '../input/InputManager.ts';
 import type { PipelineRuntime } from '../pipeline/PipelineRuntime.ts';
+import type { Uniforms } from '../pipeline/Uniforms.ts';
 import type { FrameScheduler } from '../time/FrameScheduler.ts';
 import type { FrameInfo } from '../time/types.ts';
 
 /**
  * Ce qu'un canvas monté possède réellement : son élément DOM, le gestionnaire d'entrées, le runtime
- * WebGL et le planificateur de frames. Les contrôleurs (View, Pointer, Clock, Uniforms) vivent à
- * côté et sont partagés avec le canvas.
+ * WebGL, le planificateur de frames et les uniforms. Les contrôleurs (View, Pointer, Clock,
+ * Uniforms) vivent à côté et sont partagés avec le canvas.
  */
 export interface Engine {
     readonly canvas: HTMLCanvasElement;
     readonly inputManager: InputManager;
     readonly runtime: PipelineRuntime;
+    readonly uniforms: Uniforms;
     readonly scheduler: FrameScheduler;
     readonly subscribeFrame: (listener: (frame: FrameInfo) => void) => () => void;
 }

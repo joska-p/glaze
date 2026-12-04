@@ -43,14 +43,12 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
  * React.
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
-    const { pipeline, onMount, onBeforeFrame, onError, className, style } = props;
+    const { pipeline, onError, className, style } = props;
     const { clock, uniforms, view, pointer } = useGlazeControllers();
     const engineStore = useEngineStore();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const schedulerRef = useRef<FrameScheduler | null>(null);
-    const onMountRef = useLatest(onMount);
-    const onBeforeFrameRef = useLatest(onBeforeFrame);
     const onErrorRef = useLatest(onError);
 
     useEffect(() => {
@@ -101,12 +99,6 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
                         view,
                         pointer,
                     });
-                    onBeforeFrameRef.current?.({
-                        frame,
-                        width: canvas.width,
-                        height: canvas.height,
-                        uniforms,
-                    });
                     runtime.render(frame.ticksDue);
                     pointer?.endFrame();
                     for (const listener of frameListeners) {
@@ -128,7 +120,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
 
         schedulerRef.current = scheduler;
 
-        engineStore.publish({ canvas, inputManager, runtime, scheduler, subscribeFrame });
+        engineStore.publish({ canvas, inputManager, runtime, uniforms, scheduler, subscribeFrame });
 
         const unsubscribeView = view?.subscribe(() => {
             scheduler?.invalidate();
@@ -171,13 +163,9 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
         resizeObserver.observe(canvas);
 
         scheduler.start();
-        const cleanupMount = onMountRef.current?.(canvas);
 
         return () => {
             engineStore.clear();
-            if (typeof cleanupMount === 'function') {
-                cleanupMount();
-            }
             unsubscribeView?.();
             unsubscribePointer?.();
             unsubscribes.forEach((unsubscribe) => unsubscribe());
@@ -187,17 +175,7 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [
-        pipeline,
-        uniforms,
-        clock,
-        view,
-        pointer,
-        engineStore,
-        onBeforeFrameRef,
-        onErrorRef,
-        onMountRef,
-    ]);
+    }, [pipeline, uniforms, clock, view, pointer, engineStore, onErrorRef]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }
