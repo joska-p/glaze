@@ -20,5 +20,6 @@
 - `docs/ARCHITECTURE.md` — current modules, data flow, weak points, open questions.
 - `docs/GLOSSARY.md` — domain vocabulary.
 - `docs/notes/` — explorations and reference notes; non-normative.
+- `docs/plans/` — multi-session execution plans; non-normative.
 - `docs/conventions/` — generic coding conventions.
 - `docs/archive/` — old v0 docs, for history only.
