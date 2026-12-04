@@ -187,7 +187,17 @@ export function GlazeCanvas(props: GlazeCanvasProps) {
             runtime.dispose();
             schedulerRef.current = null;
         };
-    }, [pipeline, uniforms, clock, view, pointer, engineStore]);
+    }, [
+        pipeline,
+        uniforms,
+        clock,
+        view,
+        pointer,
+        engineStore,
+        onBeforeFrameRef,
+        onErrorRef,
+        onMountRef,
+    ]);
 
     return <canvas ref={canvasRef} className={className} style={style} />;
 }

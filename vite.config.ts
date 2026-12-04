@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite-plus';
+import react from '@vitejs/plugin-react';
+import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     base: '/glaze/',
@@ -12,9 +13,10 @@ export default defineConfig({
         sortImports: true,
         jsdoc: true,
     },
+    plugins: lazyPlugins(() => [react({ compiler: true })]),
     lint: {
         jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
-        plugins: ['import', 'typescript', 'unicorn', 'oxc'],
+        plugins: ['import', 'typescript', 'unicorn', 'oxc', 'react'],
         rules: {
             // Repo / tooling
             // ─────────────────────────────────────────────
@@ -166,6 +168,32 @@ export default defineConfig({
 
             'typescript/dot-notation': 'error',
             'typescript/switch-exhaustiveness-check': 'error',
+
+            // ─────────────────────────────────────────────
+            // React rules
+            // ─────────────────────────────────────────────
+            'react/rules-of-hooks': 'error',
+            'react/only-export-components': [
+                'warn',
+                {
+                    allowConstantExport: true,
+                },
+            ],
+
+            'react/syntax': 'error',
+            'react/globals': 'error',
+            'react/immutability': 'error',
+            'react/purity': 'error',
+            'react/refs': 'error',
+
+            'react/set-state-in-render': 'error',
+            'react/set-state-in-effect': 'error',
+
+            'react/static-components': 'error',
+            'react/use-memo': 'error',
+
+            'react/incompatible-library': 'warn',
+            'react/preserve-manual-memoization': 'error',
         },
         options: { typeAware: true, typeCheck: true },
         overrides: [

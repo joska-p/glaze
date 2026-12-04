@@ -46,13 +46,12 @@ function smoothFps(previous: number, next: number, smoothing: number): number {
 export function useFps(options: UseFpsOptions = {}): number | null {
     const { updateIntervalMs = 250, smoothing = 0.1 } = options;
     const engine = useEngine();
-    const [fps, setFps] = useState<number | null>(null);
+    const [fps, setFps] = useState<number | null>(0);
     const fpsRef = useRef(0);
     const lastUpdateRef = useRef(0);
 
     useEffect(() => {
         if (!engine) {
-            setFps(null);
             fpsRef.current = 0;
             lastUpdateRef.current = 0;
             return;
