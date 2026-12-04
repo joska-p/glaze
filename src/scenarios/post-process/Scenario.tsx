@@ -11,7 +11,7 @@ export function Scenario() {
     const [uniforms] = useState(() => new Uniforms({ uIntensity: 1 }));
 
     return (
-        <GlazeProvider clock={clock} uniforms={uniforms}>
+        <GlazeProvider clock={clock} uniforms={uniforms} pointer={null}>
             <main style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
                 <Scene />
                 <Controls />
