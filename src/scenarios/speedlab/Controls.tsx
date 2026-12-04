@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Fps } from '../../react/Fps.tsx';
-import { useClock, useEngine } from '../../react/hooks.ts';
+import { useClock } from '../../react/hooks.ts';
 import { Readout } from './Readout.tsx';
 
 const DEFAULT_TICK_RATE = 8;
@@ -12,44 +12,19 @@ const MAX_SPEED = 4;
 const SPEED_STEP = 0.05;
 
 /**
- * Optional presentation cadence: a local animation frame loop invalidates the scheduler on every
- * frame. Ticks still drive the tick pass, only the render frequency changes.
- */
-function useSmoothFrames(enabled: boolean): void {
-    const engine = useEngine();
-
-    useEffect(() => {
-        if (!enabled || !engine) {
-            return;
-        }
-
-        let handle = 0;
-
-        const loop = () => {
-            engine.scheduler.invalidate();
-            handle = globalThis.requestAnimationFrame(loop);
-        };
-
-        handle = globalThis.requestAnimationFrame(loop);
-
-        return () => {
-            globalThis.cancelAnimationFrame(handle);
-        };
-    }, [enabled, engine]);
-}
-
-/**
- * Controls of the speed lab: pause, manual step, tick interval, speed and the optional smooth
- * cadence. The pause label mirrors the clock because the clock is not observable.
+ * Controls of the speed lab: pause, manual step, tick interval and speed.
+ *
+ * The scheduler renders at a fixed presentation cadence (every animation frame) whenever the clock
+ * is running. Ticks drive the simulation independently: the tick pass runs `ticksDue` times per
+ * frame, while the frame pass renders every frame.
+ *
+ * The pause label mirrors the clock because the clock is not observable.
  */
 export function Controls() {
     const clock = useClock();
     const [paused, setPaused] = useState(false);
     const [tickRate, setTickRate] = useState(DEFAULT_TICK_RATE);
     const [speed, setSpeed] = useState(1);
-    const [smooth, setSmooth] = useState(false);
-
-    useSmoothFrames(smooth);
 
     function handleTogglePause(): void {
         setPaused(clock.togglePause());
@@ -90,20 +65,6 @@ export function Controls() {
                 <button type="button" onClick={() => clock.step()}>
                     Step
                 </button>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <input
-                        type="checkbox"
-                        checked={smooth}
-                        onChange={(event) => setSmooth(event.currentTarget.checked)}
-                    />
-                    Smooth
-                    <span
-                        title="Render every animation frame. Ticks still drive the tick pass."
-                        style={{ opacity: 0.7 }}
-                    >
-                        ?
-                    </span>
-                </label>
                 <Fps style={{ alignSelf: 'center', opacity: 0.85 }} />
             </div>
 
@@ -137,13 +98,45 @@ export function Controls() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, opacity: 0.75 }}>
                 <span>
-                    <span style={{ color: 'rgb(242, 128, 51)' }}>disk</span> = clock time
+                    <span style={{ color: 'rgb(242, 128, 51)' }}>disk</span> = simulated time
+                    (uTime, scaled by speed)
                 </span>
                 <span>
-                    <span style={{ color: 'rgb(102, 191, 255)' }}>ring</span> = real time
+                    <span style={{ color: 'rgb(102, 191, 255)' }}>ring</span> = real time (never
+                    changes)
                 </span>
                 <span>
-                    <span style={{ color: 'rgb(89, 242, 166)' }}>tape</span> = ticks
+                    <span style={{ color: 'rgb(89, 242, 166)' }}>tape</span> = ticks (tick interval)
+                </span>
+                <span>
+                    <span style={{ color: 'rgb(255, 255, 255)' }}>flash blanc</span> = un tick a eu
+                    lieu cette frame
+                </span>
+            </div>
+
+            <div
+                style={{
+                    marginTop: 10,
+                    paddingTop: 8,
+                    borderTop: '1px solid rgba(255,255,255,0.2)',
+                    fontSize: 11,
+                    opacity: 0.85,
+                    lineHeight: 1.4,
+                }}
+            >
+                <span style={{ display: 'block', marginBottom: 4 }}>
+                    <strong>Tick interval</strong> = à quelle fréquence la simulation avance.
+                </span>
+                <span style={{ display: 'block', marginBottom: 4 }}>
+                    Change-le seulement : le ruban (ticks) change de vitesse, le disque (temps
+                    simulé) garde le même rythme.
+                </span>
+                <span style={{ display: 'block', marginBottom: 4 }}>
+                    <strong>Speed</strong> = multiplicateur global du temps simulé.
+                </span>
+                <span style={{ display: 'block' }}>
+                    Change-le seulement : le ruban <em>et</em> le disque ralentissent ou accélèrent
+                    ensemble. Le rendu reste fluide à 60 fps, même au ralenti.
                 </span>
             </div>
         </div>

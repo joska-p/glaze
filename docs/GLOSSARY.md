@@ -10,8 +10,10 @@ and free of implementation details.
 | **Controller**            | Object created outside the canvas and shared with it, such as `View`, `Pointer`, `Clock` or `Uniforms`.  |
 | **Engine**                | What a mounted canvas owns: its element, input manager, pipeline runtime and frame scheduler.            |
 | **Engine store**          | Observable slot that publishes the current engine from the canvas to the controls.                       |
-| **Clock**                 | Time source. Turns real time into ticks due and knows nothing about rendering.                           |
+| **Clock**                 | Time source. Turns real time into simulated time (`uTime`) and ticks due, applying `speed` and pause.    |
 | **Tick**                  | One discrete simulation step.                                                                            |
+| **Simulated time**        | The time seen by shaders (`uTime`, matching Shadertoy's `iTime`). Scaled by `speed`, it can run faster,  |
+|                           | slower or be paused independently of real time.                                                          |
 | **Tick interval**         | Duration between two ticks.                                                                              |
 | **Ticks due**             | Integer number of ticks to run for the current frame.                                                    |
 | **Frame**                 | One rendered output. May happen with or without ticks.                                                   |

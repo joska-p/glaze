@@ -5,9 +5,13 @@ import type { ClockStep, FrameInfo, FrameSchedulerOptions } from './types.ts';
 const FROZEN_CLOCK_STEP: ClockStep = { ticksDue: 0, elapsedSeconds: 0, tickCount: 0 };
 
 /**
- * Décide quand produire une frame via un render gate (invalidation ou tick dû). S'appuie sur un
- * planificateur d'animation (requestAnimationFrame par défaut) sans connaître le GPU. La cadence
- * d'affichage est donc celle de la clock : une clock lente produit peu de frames.
+ * Décide quand produire une frame. S'appuie sur un planificateur d'animation (requestAnimationFrame
+ * par défaut) sans connaître le GPU.
+ *
+ * La cadence de présentation est indépendante du taux de tick : tant que la clock tourne, une frame
+ * est produite à chaque animation frame. Les ticks déterminent seulement combien de fois les passes
+ * de cadence `tick` s'exécutent dans cette frame. Une clock lente ne fait donc plus chuter le frame
+ * rate.
  */
 export class FrameScheduler {
     readonly clock: Clock | null;
@@ -68,15 +72,15 @@ export class FrameScheduler {
         this.animationFrameHandle = null;
 
         const clockStep = this.clock?.advance(timestampMilliseconds) ?? FROZEN_CLOCK_STEP;
-        const timeIsFrozen = this.clock === null || !this.clock.isRunning;
-        const shouldRender = this.dirty || clockStep.ticksDue > 0;
+
+        // La cadence de présentation est indépendante du taux de tick : tant que la clock tourne, on
+        // rend à chaque animation frame. Si la clock est figée, on rend seulement sur invalidation ou
+        // quand des ticks manuels sont dus (pas à pas).
+        const timeIsRunning = this.clock?.isRunning ?? false;
+        const shouldRender = this.dirty || clockStep.ticksDue > 0 || timeIsRunning;
 
         if (shouldRender) {
             this.renderFrame(timestampMilliseconds, clockStep.elapsedSeconds, clockStep.ticksDue);
-        } else if (timeIsFrozen) {
-            // Aucune frame n'a été produite pendant que le temps était figé : oublier l'horodatage
-            // évite de compter toute la pause comme delta de la première frame au redémarrage.
-            this.lastRenderTimestampMilliseconds = null;
         }
 
         if (this.running) {

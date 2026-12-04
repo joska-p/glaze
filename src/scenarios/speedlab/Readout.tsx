@@ -49,7 +49,7 @@ export function Readout({ clock }: ReadoutProps) {
             lastUpdateTimestamp = frame.timestampMilliseconds;
             setSample({
                 tickCount: clock.tickCount,
-                elapsedSeconds: readSeconds(uniforms, 'uElapsed'),
+                elapsedSeconds: readSeconds(uniforms, 'uTime'),
                 realElapsedSeconds: readSeconds(uniforms, 'uRealElapsed'),
             });
         });

@@ -15,11 +15,14 @@ One package, with these folder boundaries:
 
 ### `core/time`
 
-- `Clock` turns real time into ticks due. It supports pause, speed, manual step, tick interval and
-  reset. A safety cap (`MAX_TICKS_PER_FRAME = 8`) limits how many ticks one frame may run.
-- `FrameScheduler` decides when to render: when `invalidate()` was called or when ticks are due. The
-  clock tick rate therefore caps the frame rate; a slow or frozen clock (paused, zero speed or
-  `null`) produces no automatic frames. Frames skipped while the clock is frozen reset the delta
+- `Clock` turns real time into simulated time (`elapsedSeconds`) and ticks due. It supports pause,
+  speed (a global time scale), manual step, tick interval and reset. A safety cap
+  (`MAX_TICKS_PER_FRAME = 8`) limits how many ticks one frame may run.
+- `FrameScheduler` decides when to render. The presentation cadence is independent of the tick rate:
+  as long as the clock is running, a frame is produced at every animation frame. Ticks only
+  determine how many times `tick`-cadence passes run within that frame. A slow clock no longer cuts
+  the frame rate. When the clock is frozen (paused, zero speed or `null`), frames are produced only
+  on invalidation or manual ticks. Frames skipped while the clock is frozen reset the delta
   baseline, so the first frame after an idle period reports a zero delta.
 - `FrameInfo` carries the timestamp, delta, elapsed time, ticks due and frame index to `onFrame`.
 
@@ -109,17 +112,18 @@ One package, with these folder boundaries:
 - `ShadertoyScenario` — default `mainImage` shader through the adapter, with clock pause and reset.
   Pausing stops idle frames and freezes `iTime`.
 - `SpeedLabScenario` — reference lab for the two time knobs. A tick pass increments a counter
-  texture, a frame pass pulses from the clock time, and a wall-clock ring gives the real-time
-  reference. Controls: pause, step, tick interval, speed, plus an optional smooth cadence (a local
-  animation frame loop invalidating the scheduler on every frame).
+  texture, a frame pass pulses from the simulated time (`uTime`), and a wall-clock ring gives the
+  real-time reference. Controls: pause, step, tick interval and speed. The scheduler renders at a
+  fixed presentation cadence whenever the clock is running, so slow motion stays fluid.
 
 ## Frame flow
 
 1. `GlazeCanvas` creates the WebGL context, `InputManager`, `PipelineRuntime` (which compiles the
    description) and `FrameScheduler`, then publishes the engine in the store.
 2. `FrameScheduler.start()` schedules an animation frame.
-3. On each tick of the animation frame, the clock returns the ticks due. The scheduler renders if
-   it was invalidated or if ticks are due.
+3. On each animation frame, the clock returns the ticks due. The scheduler renders at every
+   animation frame while the clock is running; when the clock is frozen it renders only on
+   invalidation or manual ticks.
 4. `GlazeCanvas` writes frame uniforms, calls `runtime.render(ticksDue)`, then `pointer.endFrame()`.
 5. The runtime runs `init` passes if needed, then the declared passes in order; a `tick` pass
    repeats `ticksDue` times. A feedback pass swaps its ping-pong textures.

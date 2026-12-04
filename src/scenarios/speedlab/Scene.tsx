@@ -35,8 +35,9 @@ precision highp float;
 
 uniform sampler2D uCounter;
 uniform vec2 uResolution;
-uniform float uElapsed;
+uniform float uTime;
 uniform float uRealElapsed;
+uniform float uTickFlash;
 
 out vec4 fragColor;
 
@@ -62,8 +63,8 @@ void main() {
         }
     }
 
-    // Clock disk: the radius follows the clock time, which the speed knob scales.
-    float clockRadius = 0.28 + 0.16 * sin(TAU * uElapsed / 2.0);
+    // Clock disk: the radius follows the simulated time (uTime), which the speed knob scales.
+    float clockRadius = 0.28 + 0.16 * sin(TAU * uTime / 2.0);
     float distanceToCenter = length(scene);
     float disk = 1.0 - smoothstep(clockRadius - 0.012, clockRadius + 0.012, distanceToCenter);
     color = mix(color, vec3(0.95, 0.50, 0.20), disk);
@@ -73,6 +74,12 @@ void main() {
     float ring = smoothstep(realRadius - 0.012, realRadius + 0.012, distanceToCenter) -
         smoothstep(realRadius + 0.012, realRadius + 0.030, distanceToCenter);
     color = mix(color, vec3(0.40, 0.75, 1.00), ring);
+
+    // Tick flash: white spark that lights up when one or more ticks ran this frame.
+    // It marks the simulation cadence, independent of the frame rate.
+    float flashCenter = length(scene);
+    float flash = 1.0 - smoothstep(0.42, 0.50, flashCenter);
+    color = mix(color, vec3(1.0, 1.0, 1.0), uTickFlash * flash * 0.9);
 
     fragColor = vec4(color, 1.0);
 }
@@ -128,8 +135,10 @@ export function Scene() {
 
         context.uniforms.setMany(
             {
-                uElapsed: context.frame.elapsedSeconds,
+                uTime: context.frame.elapsedSeconds,
                 uRealElapsed: (context.frame.timestampMilliseconds - origin) / 1000,
+                // 1 quand des ticks ont tourné cette frame, 0 sinon. Marque la cadence de simulation.
+                uTickFlash: context.frame.ticksDue > 0 ? 1.0 : 0.0,
             },
             { notify: false },
         );
