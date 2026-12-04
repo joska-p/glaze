@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { View } from '../core/view/View.ts';
-import { useEngine, useGlaze } from './hooks.ts';
+import { useEngine, useGlazeControllers } from './hooks.ts';
 
 const DEFAULT_PAN_BUTTON = 1;
 const DEFAULT_ZOOM_FACTOR = 1.1;
@@ -47,7 +47,7 @@ export function CameraControls({
     panButton = DEFAULT_PAN_BUTTON,
     zoomFactor = DEFAULT_ZOOM_FACTOR,
 }: CameraControlsProps) {
-    const { view: contextView } = useGlaze();
+    const { view: contextView } = useGlazeControllers();
     const engine = useEngine();
     const view = viewProp ?? contextView;
 

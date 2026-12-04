@@ -17,7 +17,7 @@ function useGlazeContext(): GlazeContextValue {
 }
 
 /** Contrôleurs partagés du provider le plus proche : l'UI et le canvas parlent aux mêmes objets. */
-export function useGlaze(): GlazeControllers {
+export function useGlazeControllers(): GlazeControllers {
     return useGlazeContext().controllers;
 }
 
@@ -32,21 +32,21 @@ function requireController<T>(value: T | null, hookName: string): T {
 }
 
 export function useView(): View {
-    return requireController(useGlaze().view, 'useView');
+    return requireController(useGlazeControllers().view, 'useView');
 }
 
 /** @public */
 export function usePointer(): Pointer {
-    return requireController(useGlaze().pointer, 'usePointer');
+    return requireController(useGlazeControllers().pointer, 'usePointer');
 }
 
 export function useClock(): Clock {
-    return requireController(useGlaze().clock, 'useClock');
+    return requireController(useGlazeControllers().clock, 'useClock');
 }
 
 /** @public */
 export function useUniforms(): Uniforms {
-    return useGlaze().uniforms;
+    return useGlazeControllers().uniforms;
 }
 
 /**

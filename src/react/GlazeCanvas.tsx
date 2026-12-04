@@ -7,7 +7,7 @@ import type { FrameInfo } from '../core/time/types.ts';
 import { clientToCanvasPoint, screenToScene } from '../core/view/coordinates.ts';
 import type { Point2D } from '../core/view/types.ts';
 import { applyFrameUniforms } from './frameUniforms.ts';
-import { useEngineStore, useGlaze } from './hooks.ts';
+import { useEngineStore, useGlazeControllers } from './hooks.ts';
 import type { GlazeCanvasProps } from './types.ts';
 import { useLatest } from './useLatest.ts';
 
@@ -44,7 +44,7 @@ function syncCanvasDrawingBuffer(canvas: HTMLCanvasElement): boolean {
  */
 export function GlazeCanvas(props: GlazeCanvasProps) {
     const { pipeline, onMount, onBeforeFrame, onError, className, style } = props;
-    const { clock, uniforms, view, pointer } = useGlaze();
+    const { clock, uniforms, view, pointer } = useGlazeControllers();
     const engineStore = useEngineStore();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
